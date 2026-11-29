@@ -12,6 +12,8 @@ import {
   workflowCommands,
 } from '../../actions/commands';
 import {
+  compileActionGlob,
+  compilePatternList,
   expandMatrix,
   instanceTypeFor,
   matchesPatterns,
@@ -318,6 +320,42 @@ describe('触发器过滤', () => {
     expect(
       matchesPatterns('release/beta', ['release/**', '!release/beta'])
     ).toBe(false);
+  });
+
+  it('将 + 作为重复量词处理，逆序字符集等特殊模式安全处理而不抛 SyntaxError', () => {
+    expect(matchesPatterns('c/main.cpp', ['c+/**'])).toBe(true);
+    expect(matchesPatterns('cc/main.cpp', ['c+/**'])).toBe(true);
+    expect(matchesPatterns('c++/main.cpp', ['c+/**'])).toBe(false);
+    expect(matchesPatterns('+foo', ['+foo'])).toBe(true);
+    expect(matchesPatterns('foo', ['+foo'])).toBe(false);
+    expect(matchesPatterns('distv1', ['dist+v1'])).toBe(true);
+    expect(matchesPatterns('disttv1', ['dist+v1'])).toBe(true);
+    expect(matchesPatterns('disv1', ['dist+v1'])).toBe(false);
+    expect(matchesPatterns('dist+v1', ['dist+v1'])).toBe(false);
+    expect(matchesPatterns('release/123', ['release/[0-9]+'])).toBe(true);
+    expect(matchesPatterns('release/abc', ['release/[0-9]+'])).toBe(false);
+
+    expect(matchesPatterns('a', ['[z-a]'])).toBe(false);
+    expect(matchesPatterns('[z-a]', ['[z-a]'])).toBe(false);
+    expect(matchesPatterns('x', ['[!z-a]'])).toBe(false);
+    expect(matchesPatterns('a', ['[]'])).toBe(false);
+    expect(matchesPatterns('foo[bar', ['foo[bar'])).toBe(true);
+    expect(matchesPatterns('file-b.ts', ['file-[a-c].ts'])).toBe(true);
+    expect(matchesPatterns('file-d.ts', ['file-[a-c].ts'])).toBe(false);
+    expect(matchesPatterns('file-d.ts', ['file-[!a-c].ts'])).toBe(true);
+    expect(matchesPatterns('file/x.ts', ['file[!a].ts'])).toBe(false);
+
+    const compiled = compilePatternList(['src/**', '!src/generated/**']);
+    expect(compiled('src/app.ts')).toBe(true);
+    expect(compiled('src/generated/a.ts')).toBe(false);
+
+    const redosPattern =
+      '**/**/**/**/**/**/**/**/**/**/**/**/**/**/**/**/**/target';
+    const matcher = compileActionGlob(redosPattern);
+    const start = Date.now();
+    expect(matcher('a/'.repeat(60) + 'other')).toBe(false);
+    expect(matcher('a/'.repeat(60) + 'target')).toBe(true);
+    expect(Date.now() - start).toBeLessThan(100);
   });
 
   it('按分支、标签和路径过滤推送', () => {

@@ -13,53 +13,55 @@ import {
   type StepDef,
 } from './workflow-file';
 import { parseUses } from './remote';
+import { compileGlob } from '../shared/glob';
 import { SIZES, type InstanceType } from './runner-sizes';
 
 // ── filters ──────────────────────────────────────────────────────────────────
 
-/** GitHub filter glob: `*` in a segment, `**` across, `?`, `+` (repeat), `[…]`. */
-export function globToRegExp(pattern: string): RegExp {
-  let re = '';
-  for (let i = 0; i < pattern.length; i++) {
-    const ch = pattern[i];
-    if (ch === '*') {
-      if (pattern[i + 1] === '*') {
-        i++;
-        if (pattern[i + 1] === '/') {
-          i++;
-          re += '(?:.*/)?';
-        } else re += '.*';
-      } else re += '[^/]*';
-    } else if (ch === '?') re += '[^/]';
-    else if (ch === '+') re += '+';
-    else if (ch === '[') {
-      const end = pattern.indexOf(']', i);
-      if (end < 0) re += '\\[';
-      else {
-        re += pattern.slice(i, end + 1);
-        i = end;
-      }
-    } else re += ch.replace(/[.^$(){}|\\]/g, '\\$&');
-  }
-  return new RegExp(`^${re}$`);
+/** Compiles a GitHub filter glob (`*`, `**`, `**\/`, `?`, `+`, `[…]`) into a linear-time predicate. */
+export function compileActionGlob(pattern: string): (value: string) => boolean {
+  return compileGlob(pattern, {
+    questionMark: true,
+    characterClasses: true,
+    plusQuantifier: true,
+  });
+}
+
+/** Pre-compiles ordered include/`!`exclude patterns: the last matching pattern decides. */
+export function compilePatternList(
+  patterns: string[]
+): (value: string) => boolean {
+  const compiled = patterns.map((p) => {
+    const negated = p.startsWith('!');
+    return {
+      negated,
+      match: compileActionGlob(negated ? p.slice(1) : p),
+    };
+  });
+  return (value: string) => {
+    for (let i = compiled.length - 1; i >= 0; i--) {
+      if (compiled[i].match(value)) return !compiled[i].negated;
+    }
+    return false;
+  };
 }
 
 /** Ordered include/`!`exclude patterns: the last pattern that matches decides. */
 export function matchesPatterns(value: string, patterns: string[]): boolean {
-  let result = false;
-  for (const p of patterns) {
-    const negated = p.startsWith('!');
-    if (globToRegExp(negated ? p.slice(1) : p).test(value)) result = !negated;
-  }
-  return result;
+  return compilePatternList(patterns)(value);
 }
 
 function pathsMatch(f: BranchFilter, changed: string[] | null): boolean {
   // Unknown change set (a new branch): run, as GitHub does when it cannot diff.
   if (changed === null) return true;
-  if (f.paths) return changed.some((p) => matchesPatterns(p, f.paths!));
-  if (f.pathsIgnore)
-    return changed.some((p) => !matchesPatterns(p, f.pathsIgnore!));
+  if (f.paths) {
+    const matches = compilePatternList(f.paths);
+    return changed.some(matches);
+  }
+  if (f.pathsIgnore) {
+    const matches = compilePatternList(f.pathsIgnore);
+    return changed.some((p) => !matches(p));
+  }
   return true;
 }
 
