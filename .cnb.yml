@@ -1,6 +1,6 @@
 .sync-assets-licenses: &sync-assets-licenses
   name: 检查并增量同步 ASSETS_LICENSES.md（默认停用）
-  image: python:3.12-bookworm
+  image: node:22-bookworm
   if: '[ "${ENABLE_MANIFEST_SYNC:-false}" = "true" ]'
   script: |
     set -eu
@@ -13,6 +13,9 @@
     export MIRROR_COMMITTER_NAME="cnb"
     export MIRROR_COMMITTER_EMAIL="noreply@cnb.local"
     export MIRROR_NOREPLY_DOMAIN="cnb."
+    corepack enable
+    command -v python3 >/dev/null || (apt-get update && apt-get install -y --no-install-recommends python3)
+    pnpm install --frozen-lockfile --ignore-scripts
     python3 .github/scripts/sync_assets_licenses.py mirror
 
 .check-code: &check-code
@@ -55,7 +58,7 @@ $:
   web_trigger_assets_licenses:
     - name: 手动校验并增量同步 ASSETS_LICENSES.md
       docker:
-        image: python:3.12-bookworm
+        image: node:22-bookworm
       env:
         ENABLE_MANIFEST_SYNC: 'true'
       lock:

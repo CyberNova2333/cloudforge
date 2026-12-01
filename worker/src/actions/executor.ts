@@ -61,7 +61,7 @@ import {
   StateHydrationError,
   type SealedState,
 } from './state';
-import { globToRegExp, instanceTypeFor, postStepIndexes } from './plan';
+import { compileActionGlob, instanceTypeFor, postStepIndexes } from './plan';
 import {
   artifactNameError,
   artifactObjectKey,
@@ -2118,12 +2118,13 @@ async function buildCommand(
           .map((x) => x.trim())
           .filter(Boolean);
         const pattern = withArgs.pattern?.trim();
-        const re = pattern ? globToRegExp(pattern) : null;
+        const matchesPattern = pattern ? compileActionGlob(pattern) : null;
         const merge = withArgs['merge-multiple']?.trim() === 'true';
         picked = all
           .filter(
             (a) =>
-              (!ids.length || ids.includes(a.id)) && (!re || re.test(a.name))
+              (!ids.length || ids.includes(a.id)) &&
+              (!matchesPattern || matchesPattern(a.name))
           )
           .map((a) => ({ a, dir: merge ? dest : `${dest}/${a.name}` }));
       }

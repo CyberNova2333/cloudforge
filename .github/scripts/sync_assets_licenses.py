@@ -926,6 +926,19 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def format_manifest(repo_dir: Path, text: str) -> str:
+    """Use the repository's locked Prettier so generated tables pass the format gate."""
+    formatter = repo_dir / "node_modules/prettier/bin/prettier.cjs"
+    if not formatter.is_file():
+        raise RuntimeError("请先运行 pnpm install --frozen-lockfile，许可清单必须通过项目格式化器。")
+    result = subprocess.run(
+        ["node", str(formatter), "--stdin-filepath", "ASSETS_LICENSES.md"],
+        cwd=repo_dir, input=text, capture_output=True, text=True,
+        encoding="utf-8", check=True, timeout=60,
+    )
+    return result.stdout
+
+
 def main(argv: list[str] | None = None) -> int:
     ns = build_parser().parse_args(argv)
     platform: str = ns.platform
@@ -959,6 +972,8 @@ def main(argv: list[str] | None = None) -> int:
         check_only=check_only,
         dry_run=dry_run,
     )
+    new_text = format_manifest(repo_dir, new_text)
+    file_changed = new_text != existing
     new_hash = hashlib.sha256(new_text.encode("utf-8")).hexdigest()
 
     added_desc = ", ".join(f"{x['id']}:{x['name']}@{x['commit']}" for x in added_items) or "无"
@@ -975,7 +990,7 @@ def main(argv: list[str] | None = None) -> int:
         write_step_summary(repo_dir.name, stats, added_items, new_hash, status_text)
         if check_only and file_changed:
             if is_gha:
-                log(f"::error::检测到 {len(added_items)} 位未登记的新增人类/AI 记录，请同步 ASSETS_LICENSES.md：{added_desc}")
+                log(f"::error::检测到待同步的贡献记录或格式差异，请同步 ASSETS_LICENSES.md（新增 {len(added_items)}）：{added_desc}")
             return 1
         return 0
 
