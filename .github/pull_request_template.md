@@ -1,0 +1,44 @@
+<!-- cloudforge · 请保留适用项并填写真实证据；不适用标记 N/A 并说明理由。 / Keep applicable items; explain N/A and unrun checks. -->
+
+## 变更说明 / Summary
+
+<!-- 为什么改、改了什么、关联 Issue；不要在公开 PR 中披露敏感漏洞或凭据。 -->
+
+## 影响范围 / Impact
+
+<!-- 受影响模块、兼容性、配置/数据/接口迁移、回滚方式；无影响请说明。 -->
+
+## 验证 / Verification
+
+| 检查或命令 / Check or command | 结果 / Result | 证据、环境或未运行原因 / Evidence or limitation |
+| ----------------------------- | ------------- | ----------------------------------------------- |
+|                               |               |                                                 |
+
+## 项目专项检查 / Project-specific checks
+
+- [ ] Git HTTPS/LFS、仓库/团队权限与 token scope：正向、越权、撤权和重放用例；迁移保持 D1 权威与 CAS 语义。
+- [ ] PR 堆叠、合并与 Actions/容器：验证 stale head、幂等、失败恢复、密钥隔离及资源清理。
+- [ ] 认证、OAuth/MCP、AI 审查及 CSP：检查撤权、会话代数、输入边界、日志脱敏；模拟环境不等同真实 Cloudflare 验收。
+- [ ] 按范围记录 `pnpm test`、`pnpm typecheck`、`pnpm format:check`；涉及 Worker/Git 的变更附定向回归。
+
+## 通用检查 / Common checklist
+
+- [ ] 变更与文档、配置、测试及实际行为一致；已列明兼容性、风险和未验证项。
+- [ ] 遵循本仓库现行提交、署名、签名与分支要求；未绕过测试或安全门禁。
+- [ ] 未引入凭据、个人敏感数据、未经授权的第三方素材；新增第三方内容已记录来源及有效许可。
+
+## 贡献与授权 / Contribution and licensing
+
+- [ ] 我拥有提交内容所需的授权权限，并按适用的原有许可证及贡献指南提供贡献。 / I have the necessary rights and submit under the applicable existing licenses and contribution policy.
+
+<!-- 如涉及 AGPL 附加条款，请按 CONTRIBUTING.md 分别写明附加要求和第 9.5–9.6 款有条件附加许可的授权材料、范围；未声明不推定同意。此处不改变既有许可。 -->
+
+附加条款授权（如适用）/ Additional terms (if applicable):
+
+### 文档独立授权 / Separate documentation license
+
+<!-- 仅适用于拟纳入统一文档站的原创文档表达。混合提交中请明确路径/范围，第三方材料和软件代码不在此确认范围内；无此类贡献请填写 N/A。 -->
+
+- [ ] 对下列我有权授权、拟纳入官方文档站的原创文档内容，我在保留原有许可的同时另行授予 CC BY-SA 4.0 许可。 / For the original documentation listed below that I am authorized to license and that is intended for the official documentation site, I additionally grant a CC BY-SA 4.0 license without revoking existing grants.
+
+授权路径及范围 / Covered paths and scope:
