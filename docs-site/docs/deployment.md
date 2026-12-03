@@ -84,6 +84,8 @@ pnpm public-demo:verify
 
 本地测试包明确记录 testBuild=true、sourceCommit=null。正式构建去掉 `--test-build`，并要求干净 checkout。手动 `public-demo.yml` 工作流仅在 main 执行，先完成原生产构建、类型、许可与全部测试，再打包、验证并部署完整站点，不部署 Worker，也不需要生产 Secrets。
 
+Pages 打包另由 `scripts/public-demo/package.mjs` 按已验证清单生成未压缩 `artifact.tar`，包含 `demo-info.json` 和所有 `.github` 示例代码路径。它核对归档成员、在独立目录解包重验全部尺寸/摘要与回执，只允许普通文件，拒绝覆盖已有目标；然后由固定版本的官方 `upload-artifact` 上传。保留原 16 MiB 单文件、250 MiB 总正文限制，tar 另限 260 MiB；这一步只接受精确正式源码 SHA，不接受本地 testBuild 包。
+
 手动发布填写完整的 `source_sha`；构建前和部署前都核对它仍为当前 main。工作流摘要输出本次上传产物的 `demo-info.json` SHA-256。线上验收必须从这个 CI 产物或该次可信构建输出取得摘要，不能使用线上自报值或另一次本机构建的时变回执：
 
 ```sh

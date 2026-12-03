@@ -68,6 +68,8 @@ pnpm public-demo:verify
 
 This local output records testBuild=true and sourceCommit=null. A release omits `--test-build` and requires a clean checkout. The manual `public-demo.yml` workflow only runs on main and executes the original production build, typecheck, notices check and complete test suite before packaging and deploying the full site. It does not deploy the Worker or require production secrets.
 
+Pages packaging uses `scripts/public-demo/package.mjs` to create an uncompressed `artifact.tar` from the verified file list, including `demo-info.json` and every `.github` example-code route. It checks archive membership, extracts its own archive into a fresh directory, and verifies every size/hash and the receipt again. Only regular files are allowed, and existing destinations cannot be overwritten. The pinned official `upload-artifact` action uploads this tar. Existing 16 MiB per-file and 250 MiB total-content limits remain, plus a 260 MiB tar limit. Packaging requires the exact published source SHA and rejects local testBuild output.
+
 Manual dispatch requires the complete `source_sha`. Both the build and deployment verify that it remains the current main commit. The workflow summary records the SHA-256 of the uploaded artifact’s `demo-info.json`. Obtain that digest from this exact CI artifact or its trusted build output, never from the live site itself or a different local build with a different timestamp:
 
 ```sh

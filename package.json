@@ -35,7 +35,8 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "public-demo:build": "node scripts/public-demo/build.mjs",
-    "public-demo:verify": "node scripts/public-demo/verify.mjs"
+    "public-demo:verify": "node scripts/public-demo/verify.mjs",
+    "public-demo:package": "node scripts/public-demo/package.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,css,md,html}": "prettier --write"

@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // CloudForge Additional Terms apply; see LICENSE-ADDITIONAL_TERMS-zh-CN.md (English reference: LICENSE-ADDITIONAL_TERMS-en.md).
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
+  linkSync,
+  lstatSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,6 +41,7 @@ import {
   validateReceipt,
   verifyLocalSite,
 } from './artifact.mjs';
+import { packageSite } from './package.mjs';
 
 import {
   main as verifyOnline,
@@ -334,6 +341,171 @@ describe('完整静态包的回执校验', () => {
     });
     return { directory, receipt };
   }
+
+  it('Pages 归档保留全部 .github 浏览页，并将源硬链接写成独立普通文件', () => {
+    const { directory, receipt } = fixture(true);
+    const output = mkdtempSync(
+      path.join(tmpdir(), 'cloudforge-pages-package-')
+    );
+    try {
+      for (const name of ['--checkpoint=1', 'assets/literal name.txt']) {
+        const body = Buffer.from('literal manifest filename\n');
+        writeFileSync(path.join(directory, name), body);
+        receipt.files.push({
+          path: name,
+          bytes: body.length,
+          sha256: sha256(body),
+        });
+      }
+      writeFileSync(
+        path.join(directory, 'demo-info.json'),
+        JSON.stringify(receipt, null, 2) + '\n'
+      );
+      const workflow = routeFile(
+        '/demo/orbit-notes/blob/main/.github/workflows/ci.yml'
+      );
+      const linked = routeFile('/demo/orbit-notes/blob/main/src/notes.ts');
+      unlinkSync(path.join(directory, linked));
+      linkSync(
+        path.join(directory, 'index.html'),
+        path.join(directory, linked)
+      );
+      expect(lstatSync(path.join(directory, linked)).nlink).toBeGreaterThan(1);
+
+      // Reproduce the official wrapper's directory exclusion against a
+      // complete, verified site; that archive must fail the existing verifier.
+      const oldArchive = path.join(output, 'excluded.tar');
+      execFileSync('tar', [
+        '--create',
+        '--file',
+        oldArchive,
+        '--directory',
+        directory,
+        '--hard-dereference',
+        '--exclude=.git',
+        '--exclude=.github',
+        '.',
+      ]);
+      const oldExtracted = path.join(output, 'excluded');
+      mkdirSync(oldExtracted);
+      execFileSync('tar', [
+        '--extract',
+        '--file',
+        oldArchive,
+        '--directory',
+        oldExtracted,
+      ]);
+      expect(() => verifyLocalSite(oldExtracted, 'b'.repeat(40))).toThrow(
+        'Unlisted files'
+      );
+      expect(existsSync(path.join(oldExtracted, workflow))).toBe(false);
+
+      const archive = path.join(output, 'artifact.tar');
+      expect(packageSite(directory, archive, 'b'.repeat(40))).toMatchObject({
+        sourceCommit: 'b'.repeat(40),
+        testBuild: false,
+        files: receipt.files.length,
+        archiveFiles: receipt.files.length + 1,
+      });
+      const extracted = path.join(output, 'complete');
+      mkdirSync(extracted);
+      execFileSync('tar', [
+        '--extract',
+        '--file',
+        archive,
+        '--directory',
+        extracted,
+      ]);
+      expect(verifyLocalSite(extracted, 'b'.repeat(40)).files).toBe(
+        receipt.files.length
+      );
+      expect(readFileSync(path.join(extracted, workflow))).toEqual(
+        readFileSync(path.join(directory, 'index.html'))
+      );
+      for (const name of ['--checkpoint=1', 'assets/literal name.txt'])
+        expect(readFileSync(path.join(extracted, name), 'utf8')).toBe(
+          'literal manifest filename\n'
+        );
+      expect(lstatSync(path.join(extracted, linked)).nlink).toBe(1);
+      expect(lstatSync(path.join(extracted, 'index.html')).nlink).toBe(1);
+      expect(readFileSync(path.join(extracted, 'demo-info.json'))).toEqual(
+        readFileSync(path.join(directory, 'demo-info.json'))
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+      rmSync(output, { recursive: true, force: true });
+    }
+  });
+
+  it('打包拒绝错误身份、未列文件、篡改与符号链接；失败不发布目标', () => {
+    const { directory } = fixture(true);
+    const output = mkdtempSync(
+      path.join(tmpdir(), 'cloudforge-pages-rejected-')
+    );
+    const archive = path.join(output, 'artifact.tar');
+    const asset = path.join(directory, 'assets/main.js');
+    const original = readFileSync(asset);
+    try {
+      expect(() => packageSite(directory, archive, 'c'.repeat(40))).toThrow(
+        'requested published commit'
+      );
+      expect(existsSync(archive)).toBe(false);
+      writeFileSync(path.join(directory, 'unlisted.txt'), 'unlisted');
+      expect(() => packageSite(directory, archive, 'b'.repeat(40))).toThrow(
+        'Unlisted files'
+      );
+      unlinkSync(path.join(directory, 'unlisted.txt'));
+      writeFileSync(asset, 'changed');
+      expect(() => packageSite(directory, archive, 'b'.repeat(40))).toThrow(
+        'Asset mismatch'
+      );
+      unlinkSync(asset);
+      symlinkSync(path.join(directory, 'index.html'), asset);
+      expect(() => packageSite(directory, archive, 'b'.repeat(40))).toThrow(
+        'Symbolic links'
+      );
+      unlinkSync(asset);
+      writeFileSync(asset, original);
+      expect(existsSync(archive)).toBe(false);
+      expect(() =>
+        packageSite(
+          directory,
+          path.join(directory, 'artifact.tar'),
+          'b'.repeat(40)
+        )
+      ).toThrow('outside the public site');
+      expect(existsSync(path.join(directory, 'artifact.tar'))).toBe(false);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+      rmSync(output, { recursive: true, force: true });
+    }
+  });
+
+  it('打包不覆盖已有文件或悬空链接，保留原目标和完整源码包', () => {
+    const { directory } = fixture(true);
+    const output = mkdtempSync(
+      path.join(tmpdir(), 'cloudforge-pages-exclusive-')
+    );
+    const archive = path.join(output, 'artifact.tar');
+    try {
+      writeFileSync(archive, 'existing artifact');
+      expect(() => packageSite(directory, archive, 'b'.repeat(40))).toThrow(
+        'already exists'
+      );
+      expect(readFileSync(archive, 'utf8')).toBe('existing artifact');
+      unlinkSync(archive);
+      const missing = path.join(output, 'missing');
+      symlinkSync(missing, archive);
+      expect(() => packageSite(directory, archive, 'b'.repeat(40))).toThrow();
+      expect(lstatSync(archive).isSymbolicLink()).toBe(true);
+      expect(existsSync(missing)).toBe(false);
+      expect(verifyLocalSite(directory, 'b'.repeat(40)).testBuild).toBe(false);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+      rmSync(output, { recursive: true, force: true });
+    }
+  });
+
   it('接纳完整测试包；逐字节差异和未列入清单的文件都会失败', () => {
     const { directory, receipt } = fixture();
     try {

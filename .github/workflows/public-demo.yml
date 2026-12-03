@@ -59,12 +59,18 @@ jobs:
         run: |
           pnpm public-demo:build
           pnpm public-demo:verify --expected-commit "$GITHUB_SHA"
+          pnpm public-demo:package dist/public-demo "$RUNNER_TEMP/artifact.tar" --expected-commit "$GITHUB_SHA"
           receipt_sha256="$(sha256sum dist/public-demo/demo-info.json | cut -d ' ' -f1)"
           printf 'source_sha=%s\nreceipt_sha256=%s\n' "$GITHUB_SHA" "$receipt_sha256" >> "$GITHUB_OUTPUT"
           printf 'Source commit: %s\n\nCI artifact demo-info.json SHA-256: %s\n' "$GITHUB_SHA" "$receipt_sha256" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: dist/public-demo
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          compression-level: 6
+          overwrite: false
+          if-no-files-found: error
 
   deploy:
     if: github.ref == 'refs/heads/main'
