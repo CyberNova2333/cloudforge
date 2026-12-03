@@ -1,7 +1,11 @@
 // Modified by CyberNova for the CloudForge fork (forked 2026-10-22). Originally Apache-2.0 (see LICENSES/Apache-2.0.txt).
 import { describe, expect, it } from 'vitest';
 import type { StepRequest } from '../../actions/job-runner';
-import { artifactNameError, artifactObjectKey } from '../../actions/artifacts';
+import {
+  artifactNameError,
+  artifactObjectKey,
+  runArtifactsPrefix,
+} from '../../actions/artifacts';
 import { cacheUrl } from '../../actions/cache';
 import { deleteRepositoryLogs } from '../../actions/trigger';
 import { call, makeEnv } from '../helpers/app';
@@ -51,6 +55,30 @@ const repoId = async (s: Setup) =>
     "SELECT id FROM repositories WHERE name = 'app'"
   ).first<{ id: string }>())!.id;
 
+// Test files share R2 storage. Compare every artifact's identity instead of assuming an empty bucket.
+async function artifactState(bucket: R2Bucket) {
+  const state: Pick<R2Object, 'key' | 'version' | 'etag' | 'size'>[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await bucket.list({
+      prefix: 'actions-artifacts/',
+      cursor,
+      // The three retained fixtures exercise pagination even in a standalone run.
+      limit: 2,
+    });
+    state.push(
+      ...page.objects.map(({ key, version, etag, size }) => ({
+        key,
+        version,
+        etag,
+        size,
+      }))
+    );
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return state.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+}
+
 describe('构建产物', () => {
   it.each(['.', '..'])('拒绝完整 dot segment 名称：%s', async (name) => {
     const s = await setup();
@@ -67,15 +95,48 @@ jobs:
           path: dist
 `
     );
-    const h = harness(s.t, uploading(s));
-    expect(await h.run(queued.id)).toBe('failure');
-    expect(h.requests).toHaveLength(0);
-    expect(artifactNameError(name)).not.toBeNull();
-    expect(() => artifactObjectKey('repo', 'run', name, 'job', 2)).toThrow();
-    expect(
-      (await s.t.env.ACTIONS_CACHE.list({ prefix: 'actions-artifacts/' }))
-        .objects
-    ).toHaveLength(0);
+    const id = await repoId(s);
+    const retainedRun = crypto.randomUUID();
+    const otherRepo = crypto.randomUUID();
+    const retained = [
+      {
+        key: artifactObjectKey(id, retainedRun, 'kept', 'fixture', 1),
+        body: 'another run in the same repository',
+      },
+      {
+        key: artifactObjectKey(otherRepo, queued.id, 'kept', 'fixture', 1),
+        body: 'another repository with the same run id',
+      },
+      {
+        key: artifactObjectKey(otherRepo, retainedRun, 'kept', 'fixture', 1),
+        body: 'another repository and run',
+      },
+    ];
+    const bucket = s.t.env.ACTIONS_CACHE;
+    try {
+      for (const item of retained) await bucket.put(item.key, item.body);
+      const before = await artifactState(bucket);
+      const h = harness(s.t, uploading(s));
+      expect(await h.run(queued.id)).toBe('failure');
+      expect(h.requests).toHaveLength(0);
+      const error = 'The artifact name cannot be a dot path segment.';
+      expect(artifactNameError(name)).toBe(error);
+      expect(() => artifactObjectKey('repo', 'run', name, 'job', 2)).toThrow(
+        error
+      );
+      const { jobs } = await runDetail(s.t, s.admin, 1);
+      expect(await stepLog(s, jobs[0].id, 2)).toContain(error);
+      expect(
+        (await bucket.list({ prefix: runArtifactsPrefix(id, queued.id) }))
+          .objects
+      ).toHaveLength(0);
+      // A path escaping this run must not create, overwrite, or delete an artifact anywhere else.
+      expect(await artifactState(bucket)).toEqual(before);
+      for (const item of retained)
+        expect(await (await bucket.get(item.key))?.text()).toBe(item.body);
+    } finally {
+      await bucket.delete(retained.map((item) => item.key));
+    }
   });
 
   it('合法点号、百分号与非 ASCII 名称的实际签名路径保留完整 run key', async () => {
