@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { base32 } from '@better-auth/utils/base32';
 import { createOTP } from '@better-auth/utils/otp';
 import { resetMfa } from '../../../../scripts/cloudforge/recovery/reset-mfa';
@@ -8,6 +8,15 @@ import { bootstrapAdmin, call, makeEnv, type TestEnv } from '../helpers/app';
 
 const PASSWORD = 'password123';
 const REASON = '验证器与全部恢复码遗失';
+// Keep real async D1/crypto, but do not cross a TOTP period during fixture enrollment.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  // D1's write-time clock stays real: keep this fixed midpoint in the past.
+  vi.setSystemTime(
+    Math.floor((Date.now() - 15_000) / 30_000) * 30_000 + 15_000
+  );
+});
+afterEach(() => vi.useRealTimers());
 let ip = 0;
 function authCall(t: TestEnv, path: string, json: unknown, cookie?: string) {
   return call(t, `/api/auth/${path}`, {
