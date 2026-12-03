@@ -528,3 +528,45 @@ describe('发行版本和标签', () => {
     );
   });
 });
+
+describe('Actions 日志原生文本读取', () => {
+  it('保留相对地址编码、GET 默认值和原有凭据设置，不解析文本', async () => {
+    const fetch = vi.fn(
+      async () => new Response('plain log\n{"not":"parsed"}')
+    );
+    vi.stubGlobal('fetch', fetch);
+    expect(await api.stepLog('a b', 'c/d', 7, 'build', 2)).toBe(
+      'plain log\n{"not":"parsed"}'
+    );
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      '/api/repos/a%20b/c%2Fd/actions/runs/7/jobs/build/steps/2/logs',
+      { credentials: 'include' }
+    );
+  });
+  it.each([401, 404, 503])(
+    '非成功 HTTP %s 与原来一致返回空串',
+    async (status) => {
+      vi.stubGlobal('fetch', async () => new Response('not a log', { status }));
+      expect(await api.stepLog('o', 'r', 7, 'build', 1)).toBe('');
+    }
+  );
+  it('继续传播网络异常，不转为空串或尝试其他路径', async () => {
+    const failure = new TypeError('fixture network unavailable');
+    const fetch = vi.fn(async () => {
+      throw failure;
+    });
+    vi.stubGlobal('fetch', fetch);
+    await expect(api.stepLog('o', 'r', 7, 'build', 1)).rejects.toBe(failure);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it('继续传播成功响应的文本读取错误', async () => {
+    const failure = new Error('fixture body unavailable');
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      text: async () => {
+        throw failure;
+      },
+    }));
+    await expect(api.stepLog('o', 'r', 7, 'build', 1)).rejects.toBe(failure);
+  });
+});

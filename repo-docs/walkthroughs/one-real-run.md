@@ -63,4 +63,12 @@ pnpm test:workers worker/src/__tests__/git/git-http.test.ts worker/src/__tests__
 
 理解这条交接后，可以继续看[Git 与对象存储边界](../modules/git-and-storage.md)、用[代码地图定位下一次修改](../code-map.md)，或查阅[术语表](../glossary.md)与[源码调查与边界证据](../references/source-evidence.md)。
 
+## 公开演示的独立只读路径
+
+访问 [公开仓库演示](https://cloudforge.cbnv.me/) 时，浏览器加载复用真实组件的静态应用。只有固定样例的路径进入仓库页面；组件发出的 JSON 与日志读取由构建时替换的 transport 在内存中答复，不进入上述 Worker、认证、Git 或恢复流程。成功/失败 CI 记录和讨论均为原创虚构数据，不能当作真实执行证据。
+
+权限字段、不可用控件、精确 GET 白名单和 CSP 共同限制演示能力；未知请求与写操作拒绝返回有效数据。只有本地语言、主题和列表显示等偏好可能写入浏览器存储。已知旧文档 URL 跳往中央文档的固定对应页，未知路径不被转换成有效详情。
+
+维护者从干净 checkout 运行 `pnpm public-demo:build`，再用 `pnpm public-demo:verify --expected-commit <完整提交 SHA>` 核对完整产物。开发期间的 `--test-build` 明确不声明公开提交身份。源码、许可链接及逐文件哈希随产物提供；正式上线仍要核对固定 HTTPS URL 的 sourceCommit、testBuild=false 和实际资产，并完成页面交互/网络验收。
+
 证据状态：除特别标注外，本页基于当前源码已确认。

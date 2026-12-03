@@ -70,3 +70,24 @@ pnpm seed:demo
 ::: tip 开发内存提示
 本地 `pnpm dev` 同时加载前端编译与本地 `workerd` 沙箱，`scripts/development/dev.mjs` 默认以安全内存上限拉起进程；请勿随意忽略 `.dev.vars` 中的 `BETTER_AUTH_SECRET`（至少 32 字节）与 `SECRETS_ENCRYPTION_KEY`。
 :::
+
+## 公开只读演示的维护
+
+[cloudforge.cbnv.me](https://cloudforge.cbnv.me/) 使用随包发布的原创虚构样例，不连接 Cloudflare 后端或凭据，独立于上述真实实例部署模式。权威文档入口为[中央文档站](https://docs.cbnv.me/cloudforge/)。
+
+在仓库根目录安装锁定依赖后，可构建本地测试包：
+
+```sh
+pnpm public-demo:build --test-build
+pnpm public-demo:verify
+```
+
+本地测试包明确记录 testBuild=true、sourceCommit=null。正式构建去掉 `--test-build`，并要求干净 checkout。手动 `public-demo.yml` 工作流仅在 main 执行，先完成原生产构建、类型、许可与全部测试，再打包、验证并部署完整站点，不部署 Worker，也不需要生产 Secrets。
+
+手动发布填写完整的 `source_sha`；构建前和部署前都核对它仍为当前 main。工作流摘要输出本次上传产物的 `demo-info.json` SHA-256。线上验收必须从这个 CI 产物或该次可信构建输出取得摘要，不能使用线上自报值或另一次本机构建的时变回执：
+
+```sh
+pnpm public-demo:verify --url https://cloudforge.cbnv.me/ --expected-commit <本次源码SHA> --expected-receipt-sha <本次CI回执SHA256>
+```
+
+产物附带精确源码入口、许可声明和逐文件哈希。已知历史文档 URL（含架构图）分别跳向固定中央页面，并保留 canonical 与可点击后备链接；JavaScript 保留 query/hash，无 JavaScript 的刷新使用固定目标。未知演示路径保持不可用。既有文档快照发布独立保留。

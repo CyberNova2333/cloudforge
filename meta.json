@@ -14,8 +14,8 @@
   "order": 1,
   "repository": "https://github.com/CyberNova2333/cloudforge",
   "homepage": "https://cloudforge.cbnv.me",
-  "docsUrl": "https://cloudforge.cbnv.me/docs/",
-  "architectureUrl": "https://cloudforge.cbnv.me/diagrams/cloudforge-architecture.html",
+  "docsUrl": "https://docs.cbnv.me/cloudforge/docs/",
+  "architectureUrl": "https://docs.cbnv.me/cloudforge/diagrams/cloudforge-architecture.html",
   "license": "AGPL-3.0-only",
   "primaryLanguage": "TypeScript",
   "techStack": [
@@ -63,5 +63,11 @@
   "additionalTermsConsent": {
     "CyberNova": true
   },
-  "updatedAt": "2026-11-11"
+  "updatedAt": "2026-12-03",
+  "demoUrl": "https://cloudforge.cbnv.me/",
+  "demoMode": "playground",
+  "demoLabel": {
+    "zh": "公开只读仓库演示",
+    "en": "Read-only repository demo"
+  }
 }

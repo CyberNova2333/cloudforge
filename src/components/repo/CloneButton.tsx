@@ -2,6 +2,11 @@
 // Modifications by CyberNova are licensed under AGPL-3.0-only with Additional Terms (see LICENSE-ADDITIONAL_TERMS-zh-CN.md; ref: LICENSE-ADDITIONAL_TERMS-en.md).
 import { CodeIcon, TriangleDownIcon } from '@primer/octicons-react';
 import { useState } from 'react';
+import {
+  usePublicDemo,
+  demoText,
+  demoUnavailable,
+} from '@/lib/ui/PublicDemoContext';
 import { Link } from 'react-router-dom';
 import { t, tx } from '@/lib/i18n/i18n';
 import type { RepoDetail } from '@/lib/api/uiApi';
@@ -14,6 +19,18 @@ import { CopyButton } from '@/components/ui/CopyButton';
 export function CloneButton({ repo }: { repo: RepoDetail }) {
   const url = repo.cloneUrl;
   const [tab, setTab] = useState<'https' | 'agent'>('https');
+  const demo = usePublicDemo();
+  if (demo)
+    return (
+      <button
+        type="button"
+        className="btn small"
+        disabled
+        title={demoUnavailable()}
+      >
+        <CodeIcon /> {demoText('克隆不可用', 'Cloning unavailable')}
+      </button>
+    );
   return (
     <Dropdown
       align="right"

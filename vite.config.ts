@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { licenseBanners } from './build/license-banners';
+import { publicDemoPlugin } from './scripts/public-demo/vite-plugin';
 
 /**
  * Strips mermaid's unused lazy ELK layout chunk (`elkjs`, EPL-2.0) from built bundles so no
@@ -42,17 +43,32 @@ function stripMermaidElk(): Plugin {
   };
 }
 
-export default defineConfig({
-  server: { host: '::', port: 8080 },
-  plugins: [
-    stripMermaidElk(),
-    // The npm package is built from a placeholder config (scripts/cloudforge/pack.mjs); a normal
-    // build reads ./wrangler.jsonc.
-    cloudflare({ configPath: process.env.CLOUDFORGE_BUILD_CONFIG }),
-    react(),
-    licenseBanners(),
-  ],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
-  // Keep dependencies' /*! … */ and @license comments; MIT/BSD notices must ship with the code.
-  esbuild: { legalComments: 'inline' },
+export default defineConfig(({ mode }) => {
+  const publicDemo = mode === 'public-demo';
+  return {
+    server: { host: '::', port: 8080 },
+    plugins: [
+      stripMermaidElk(),
+      ...(publicDemo ? [publicDemoPlugin()] : []),
+      // The npm package is built from a placeholder config (scripts/cloudforge/pack.mjs); a normal
+      // build reads ./wrangler.jsonc.
+      ...(publicDemo
+        ? []
+        : [cloudflare({ configPath: process.env.CLOUDFORGE_BUILD_CONFIG })]),
+      react(),
+      licenseBanners(),
+    ],
+    ...(publicDemo
+      ? {
+          publicDir: false as const,
+          build: {
+            outDir: 'dist/public-demo-vite',
+            modulePreload: { polyfill: false },
+          },
+        }
+      : {}),
+    resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+    // Keep dependencies' /*! … */ and @license comments; MIT/BSD notices must ship with the code.
+    esbuild: { legalComments: 'inline' },
+  };
 });

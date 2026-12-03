@@ -7,6 +7,7 @@ import DiagramFrame from './components/DiagramFrame.vue';
 import {
   checkAndApplyLanguageRedirect,
   setupLanguageSwitcherListener,
+  setupLanguageRouteQuery,
 } from './i18n';
 import './style.css';
 
@@ -17,8 +18,10 @@ const theme: Theme = {
     app.component('ApiExplorer', ApiExplorer);
     app.component('DiagramFrame', DiagramFrame);
     if (typeof window === 'undefined') return;
-    setupLanguageSwitcherListener();
-    checkAndApplyLanguageRedirect(siteData.value?.base || '/');
+    const base = siteData.value?.base || '/';
+    setupLanguageSwitcherListener(base);
+    setupLanguageRouteQuery(router, base);
+    checkAndApplyLanguageRedirect(base);
 
     // 动效加载失败时仍保留完整的阅读与外观切换功能。
     void import('./toggle')

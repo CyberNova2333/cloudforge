@@ -7,6 +7,7 @@ import { RepoIcon } from '@primer/octicons-react';
 import { api, qk, type RepoDetail } from '@/lib/api/uiApi';
 import { ApiError } from '@/lib/api/api';
 import { t } from '@/lib/i18n/i18n';
+import { usePublicDemo } from '@/lib/ui/PublicDemoContext';
 import { useLiveRepo } from '@/lib/api/live';
 import { repoBand, repoRest, repoTabOf, repoTabs } from '@/lib/repo/repoNav';
 import { WatchSelect } from '@/components/notifications/NotificationParts';
@@ -79,6 +80,7 @@ const VISIBILITY_TEXT = {
  * `usePageHead` (crumbs relative to the repository); until they do, the trail comes from the URL (`repoBand`).
  */
 export function RepoLayout() {
+  const demo = usePublicDemo();
   const { owner, repo } = useRepoParams();
   const q = useRepo();
   const data = q.data;
@@ -96,7 +98,10 @@ export function RepoLayout() {
   const [pageHead, setPageHead] = useState<PageHeadInfo | null>(null);
   const fallback = repoBand(rest, base, isAgentRepo);
   const own: PageHeadInfo = pageHead ?? fallback;
-  const activeTab = pageHead?.tab ?? repoTabOf(rest, isAgentRepo);
+  const activeTab =
+    demo && ['commit', 'commits'].includes(rest[0])
+      ? 'commits'
+      : (pageHead?.tab ?? repoTabOf(rest, isAgentRepo));
   usePageHead(
     missing
       ? NOT_FOUND_HEAD
@@ -140,11 +145,20 @@ export function RepoLayout() {
 
   if (missing) return <NotFound />;
 
-  const tabs = repoTabs(
+  const allTabs = repoTabs(
     isAgentRepo,
     !!data?.permissions.admin,
     data?.hasIssues ?? true
   );
+  const demoTabs = ['code', 'issues', 'pulls', 'commits', 'actions'];
+  const tabs = demo
+    ? [
+        ...allTabs,
+        ...repoTabs(true, false, false).filter((tab) => tab.id === 'commits'),
+      ]
+        .filter((tab) => demoTabs.includes(tab.id))
+        .sort((a, b) => demoTabs.indexOf(a.id) - demoTabs.indexOf(b.id))
+    : allTabs;
   return (
     <>
       <div className="rhead">

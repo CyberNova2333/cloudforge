@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/CyberNova2333/cloudforge/actions/workflows/ci.yml"><img src="https://github.com/CyberNova2333/cloudforge/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://cloudforge.cbnv.me/docs/"><img src="https://img.shields.io/badge/docs-cloudforge.cbnv.me-0969da" alt="Docs" /></a>
+  <a href="https://docs.cbnv.me/cloudforge/docs/"><img src="https://img.shields.io/badge/docs-docs.cbnv.me-0969da" alt="Docs" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="License: AGPL-3.0-only" /></a>
 </p>
 
@@ -17,10 +17,16 @@
 </p>
 
 <p align="center">
-  <a href="https://cloudforge.cbnv.me/docs/">在线文档站</a> · <a href="#快速开始">快速开始</a> · <a href="#文档导览">文档导览</a>
+  <a href="https://docs.cbnv.me/cloudforge/docs/">在线文档站</a> · <a href="#快速开始">快速开始</a> · <a href="#文档导览">文档导览</a>
 </p>
 
 CloudForge 是一个**部署在你自己 Cloudflare 账户内的单租户自托管 Git 与 AI 代码审查平台**（基于 [choyiny/gitorange](https://github.com/choyiny/gitorange) 分叉演进），在一个 Worker 同源提供 React 网页、Git HTTPS/LFS、容器 Actions、PR 堆叠、AI 审查与 OAuth 2.1 MCP，面向中小团队及个人私有托管，不适用于多租户公开 SaaS。
+
+## 公开只读演示
+
+[打开仓库演示](https://cloudforge.cbnv.me/)。站点使用原创虚构的 `demo/orbit-notes` 仓库，复用 CloudForge 真实的代码浏览、拉取请求、议题、提交和 Actions 界面，可浏览文件、差异、筛选结果与样例日志，以及调整本地外观和语言。
+
+演示没有后端、登录、上传、Git 写入、工作流执行或 AI 服务。所显示的提交、讨论和运行记录均为固定样例。托管真实仓库请使用下方的实例部署流程。
 
 ## 核心能力与数据流
 
@@ -70,13 +76,13 @@ pnpm db:migrate:local && pnpm dev
 
 部署完成后访问实例首页即自动进入 `/setup` 创建首个站点管理员；其他运行、升级与接管方式见下表：
 
-| 使用场景                   | 入口命令或文档                                                    | 说明                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 从克隆仓库安装或升级       | `pnpm cloudforge install` / `upgrade` / `status`                  | 详见 [部署与运维指南](https://cloudforge.cbnv.me/docs/deployment) 与 [docs/updating.md](docs/updating.md) |
-| 接管已有手工实例           | `pnpm dlx @cybernova2333/cloudforge adopt`                        | 把已有 Worker/D1 纳入安装器升级管理，见 [docs/updating.md](docs/updating.md)                              |
-| 手工 `wrangler.jsonc` 部署 | `pnpm build && pnpm exec wrangler deploy`                         | 绑定、Secrets、Cron 与 API Token 权限见 [配置矩阵](https://cloudforge.cbnv.me/docs/configuration)         |
-| 灌入本地演示仓库数据       | `pnpm seed:demo`                                                  | 向本地开发实例写入示例团队、PR 堆叠与审查状态，见 [docs/development.md](docs/development.md)              |
-| 离线账户或 MFA 恢复        | `pnpm dlx @cybernova2333/cloudforge reset-password` / `reset-mfa` | 不削弱实例策略的带审计离线恢复，详见 [排错与恢复 FAQ](https://cloudforge.cbnv.me/docs/faq)                |
+| 使用场景                   | 入口命令或文档                                                    | 说明                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 从克隆仓库安装或升级       | `pnpm cloudforge install` / `upgrade` / `status`                  | 详见 [部署与运维指南](https://docs.cbnv.me/cloudforge/docs/deployment) 与 [docs/updating.md](docs/updating.md) |
+| 接管已有手工实例           | `pnpm dlx @cybernova2333/cloudforge adopt`                        | 把已有 Worker/D1 纳入安装器升级管理，见 [docs/updating.md](docs/updating.md)                                   |
+| 手工 `wrangler.jsonc` 部署 | `pnpm build && pnpm exec wrangler deploy`                         | 绑定、Secrets、Cron 与 API Token 权限见 [配置矩阵](https://docs.cbnv.me/cloudforge/docs/configuration)         |
+| 灌入本地演示仓库数据       | `pnpm seed:demo`                                                  | 向本地开发实例写入示例团队、PR 堆叠与审查状态，见 [docs/development.md](docs/development.md)                   |
+| 离线账户或 MFA 恢复        | `pnpm dlx @cybernova2333/cloudforge reset-password` / `reset-mfa` | 不削弱实例策略的带审计离线恢复，详见 [排错与恢复 FAQ](https://docs.cbnv.me/cloudforge/docs/faq)                |
 
 ## 选型前常见问题
 
@@ -88,13 +94,13 @@ pnpm db:migrate:local && pnpm dev
 
 ## 文档导览
 
-| 阅读目标                            | 官方文档站（`docs-site/`）                                                                                                                                                                   | 仓库源码指南与底层规范                                                                                                               |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 初次评估、上线部署与排错            | [起步与部署](https://cloudforge.cbnv.me/docs/) · [配置矩阵](https://cloudforge.cbnv.me/docs/configuration) · [FAQ](https://cloudforge.cbnv.me/docs/faq)                                      | [安装向导说明](docs/setup.md) · [配置与环境变量参考](docs/configuration.md)                                                          |
-| 访问权限、API、MCP 与出站集成       | [权限与安全边界](https://cloudforge.cbnv.me/docs/contracts-and-boundaries) · [API 与 MCP](https://cloudforge.cbnv.me/docs/apis-and-mcp) · [API 与组件参考](docs-site/api-reference/index.md) | [Webhook 规范](docs/webhooks.md) · [部署令牌](docs/deploy-tokens.md) · [OIDC](docs/oidc.md)                                          |
-| 定制审查 Agent、`relevance` 与 i18n | [跨模块协同与扩展](https://cloudforge.cbnv.me/docs/interactions-and-extensibility)                                                                                                           | [自动合并与堆叠](docs/auto-merge.md) · [相关性筛选](docs/ci-relevance.md) · [议题](docs/issues.md) · [通知](docs/notifications.md)   |
-| 深入存储、审查、Actions 与认证源码  | [系统架构与拓扑](https://cloudforge.cbnv.me/docs/architecture) · [主流程拆解](https://cloudforge.cbnv.me/docs/walkthrough)                                                                   | [工程指南总入口](repo-docs/README.md) · [一次真实主流程](repo-docs/walkthroughs/one-real-run.md) · [代码地图](repo-docs/code-map.md) |
-| 版本升级、D1 迁移、ADR 与贡献测试   | [迁移历史与 ADR](https://cloudforge.cbnv.me/docs/changelog-and-migrations) · [源码地图](https://cloudforge.cbnv.me/docs/code-map)                                                            | [升级边界](docs/updating.md) · [开发与测试](docs/development.md) · [贡献指南](CONTRIBUTING.md)                                       |
+| 阅读目标                            | 官方文档站（`docs-site/`）                                                                                                                                                                             | 仓库源码指南与底层规范                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 初次评估、上线部署与排错            | [起步与部署](https://docs.cbnv.me/cloudforge/docs/) · [配置矩阵](https://docs.cbnv.me/cloudforge/docs/configuration) · [FAQ](https://docs.cbnv.me/cloudforge/docs/faq)                                 | [安装向导说明](docs/setup.md) · [配置与环境变量参考](docs/configuration.md)                                                          |
+| 访问权限、API、MCP 与出站集成       | [权限与安全边界](https://docs.cbnv.me/cloudforge/docs/contracts-and-boundaries) · [API 与 MCP](https://docs.cbnv.me/cloudforge/docs/apis-and-mcp) · [API 与组件参考](docs-site/api-reference/index.md) | [Webhook 规范](docs/webhooks.md) · [部署令牌](docs/deploy-tokens.md) · [OIDC](docs/oidc.md)                                          |
+| 定制审查 Agent、`relevance` 与 i18n | [跨模块协同与扩展](https://docs.cbnv.me/cloudforge/docs/interactions-and-extensibility)                                                                                                                | [自动合并与堆叠](docs/auto-merge.md) · [相关性筛选](docs/ci-relevance.md) · [议题](docs/issues.md) · [通知](docs/notifications.md)   |
+| 深入存储、审查、Actions 与认证源码  | [系统架构与拓扑](https://docs.cbnv.me/cloudforge/docs/architecture) · [主流程拆解](https://docs.cbnv.me/cloudforge/docs/walkthrough)                                                                   | [工程指南总入口](repo-docs/README.md) · [一次真实主流程](repo-docs/walkthroughs/one-real-run.md) · [代码地图](repo-docs/code-map.md) |
+| 版本升级、D1 迁移、ADR 与贡献测试   | [迁移历史与 ADR](https://docs.cbnv.me/cloudforge/docs/changelog-and-migrations) · [源码地图](https://docs.cbnv.me/cloudforge/docs/code-map)                                                            | [升级边界](docs/updating.md) · [开发与测试](docs/development.md) · [贡献指南](CONTRIBUTING.md)                                       |
 
 ## 许可证与致谢
 

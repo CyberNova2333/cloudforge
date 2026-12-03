@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/CyberNova2333/cloudforge/actions/workflows/ci.yml"><img src="https://github.com/CyberNova2333/cloudforge/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://cloudforge.cbnv.me/en/docs/"><img src="https://img.shields.io/badge/docs-cloudforge.cbnv.me-0969da" alt="Docs" /></a>
+  <a href="https://docs.cbnv.me/cloudforge/en/docs/"><img src="https://img.shields.io/badge/docs-docs.cbnv.me-0969da" alt="Docs" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg" alt="License: AGPL-3.0-only" /></a>
 </p>
 
@@ -17,10 +17,16 @@
 </p>
 
 <p align="center">
-  <a href="https://cloudforge.cbnv.me/en/docs/">Docs Site</a> · <a href="#quick-start">Quick Start</a> · <a href="#reading-paths">Reading Paths</a>
+  <a href="https://docs.cbnv.me/cloudforge/en/docs/">Docs Site</a> · <a href="#quick-start">Quick Start</a> · <a href="#reading-paths">Reading Paths</a>
 </p>
 
 CloudForge is a **single-tenant, self-hosted Git and AI code review platform running inside your own Cloudflare account** (forked from [choyiny/gitorange](https://github.com/choyiny/gitorange)), serving a React 18 SPA, Git HTTPS/LFS, Container Actions, DAG PR stacking, AI review, and OAuth 2.1 MCP from a single Worker for small teams or personal private hosting—not multi-tenant SaaS.
+
+## Read-only public demo
+
+[Open the repository demo](https://cloudforge.cbnv.me/). It reuses CloudForge’s real code browser, pull requests, issues, commits and Actions views with an original, fictional `demo/orbit-notes` repository. Explore files, diffs, filters, example logs and local appearance/language controls.
+
+The demo has no backend, authentication, uploads, Git writes, workflow execution or AI service. Every displayed commit, discussion and run is a fixed example. To host actual repositories, follow the deployment instructions below.
 
 ## Core Capabilities & Data Flow
 
@@ -70,13 +76,13 @@ pnpm db:migrate:local && pnpm dev
 
 Open your deployed URL to initialize the first site admin at `/setup`. Additional modes and recovery tools:
 
-| Workflow / Mode                | Command or Guide                                                  | Notes                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Clone-based install or upgrade | `pnpm cloudforge install` / `upgrade` / `status`                  | See [Deployment Guide](https://cloudforge.cbnv.me/en/docs/deployment) and [docs/updating.md](docs/updating.md)    |
-| Adopt an existing deployment   | `pnpm dlx @cybernova2333/cloudforge adopt`                        | Bring a manually deployed Worker/D1 under CLI upgrades; see [docs/updating.md](docs/updating.md)                  |
-| Manual `wrangler.jsonc` deploy | `pnpm build && pnpm exec wrangler deploy`                         | See [Bindings & Vars Matrix](https://cloudforge.cbnv.me/en/docs/configuration) and [docs/setup.md](docs/setup.md) |
-| Seed local demo repositories   | `pnpm seed:demo`                                                  | Populates sample PR stacks, findings, and runs; see [docs/development.md](docs/development.md)                    |
-| Offline password or MFA reset  | `pnpm dlx @cybernova2333/cloudforge reset-password` / `reset-mfa` | Audited offline recovery without disabling instance MFA policy; see [FAQ](https://cloudforge.cbnv.me/en/docs/faq) |
+| Workflow / Mode                | Command or Guide                                                  | Notes                                                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Clone-based install or upgrade | `pnpm cloudforge install` / `upgrade` / `status`                  | See [Deployment Guide](https://docs.cbnv.me/cloudforge/en/docs/deployment) and [docs/updating.md](docs/updating.md)    |
+| Adopt an existing deployment   | `pnpm dlx @cybernova2333/cloudforge adopt`                        | Bring a manually deployed Worker/D1 under CLI upgrades; see [docs/updating.md](docs/updating.md)                       |
+| Manual `wrangler.jsonc` deploy | `pnpm build && pnpm exec wrangler deploy`                         | See [Bindings & Vars Matrix](https://docs.cbnv.me/cloudforge/en/docs/configuration) and [docs/setup.md](docs/setup.md) |
+| Seed local demo repositories   | `pnpm seed:demo`                                                  | Populates sample PR stacks, findings, and runs; see [docs/development.md](docs/development.md)                         |
+| Offline password or MFA reset  | `pnpm dlx @cybernova2333/cloudforge reset-password` / `reset-mfa` | Audited offline recovery without disabling instance MFA policy; see [FAQ](https://docs.cbnv.me/cloudforge/en/docs/faq) |
 
 ## Pre-Adoption FAQ
 
@@ -88,13 +94,13 @@ Open your deployed URL to initialize the first site admin at `/setup`. Additiona
 
 ## Reading Paths
 
-| Goal                                         | Documentation Site (`docs-site/`)                                                                                                                                                                                      | Engineering & Reference Docs                                                                                                                |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy, configure bindings & troubleshoot    | [Overview & Setup](https://cloudforge.cbnv.me/en/docs/) · [Configuration](https://cloudforge.cbnv.me/en/docs/configuration) · [FAQ](https://cloudforge.cbnv.me/en/docs/faq)                                            | [Setup Guide](docs/setup.md) · [Configuration Reference](docs/configuration.md)                                                             |
-| Permissions, REST/MCP, Webhooks & tokens     | [Security & Boundaries](https://cloudforge.cbnv.me/en/docs/contracts-and-boundaries) · [API & MCP](https://cloudforge.cbnv.me/en/docs/apis-and-mcp) · [API & Component Reference](docs-site/en/api-reference/index.md) | [Webhooks](docs/webhooks.md) · [Deploy Tokens](docs/deploy-tokens.md) · [OIDC](docs/oidc.md)                                                |
-| Author `AGENT.md`, CI relevance & UI i18n    | [Flows & Extensibility](https://cloudforge.cbnv.me/en/docs/interactions-and-extensibility)                                                                                                                             | [Auto-Merge](docs/auto-merge.md) · [CI Relevance](docs/ci-relevance.md) · [Issues](docs/issues.md) · [Notifications](docs/notifications.md) |
-| Understand storage, review & Actions code    | [Architecture](https://cloudforge.cbnv.me/en/docs/architecture) · [Walkthrough](https://cloudforge.cbnv.me/en/docs/walkthrough)                                                                                        | [Chinese Living Guide](repo-docs/README.md) · [One Real Run](repo-docs/walkthroughs/one-real-run.md) · [Code Map](repo-docs/code-map.md)    |
-| Upgrade D1 schema, inspect ADRs & contribute | [Migrations & ADRs](https://cloudforge.cbnv.me/en/docs/changelog-and-migrations) · [Code Map](https://cloudforge.cbnv.me/en/docs/code-map)                                                                             | [Updating](docs/updating.md) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md)                                         |
+| Goal                                         | Documentation Site (`docs-site/`)                                                                                                                                                                                                | Engineering & Reference Docs                                                                                                                |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy, configure bindings & troubleshoot    | [Overview & Setup](https://docs.cbnv.me/cloudforge/en/docs/) · [Configuration](https://docs.cbnv.me/cloudforge/en/docs/configuration) · [FAQ](https://docs.cbnv.me/cloudforge/en/docs/faq)                                       | [Setup Guide](docs/setup.md) · [Configuration Reference](docs/configuration.md)                                                             |
+| Permissions, REST/MCP, Webhooks & tokens     | [Security & Boundaries](https://docs.cbnv.me/cloudforge/en/docs/contracts-and-boundaries) · [API & MCP](https://docs.cbnv.me/cloudforge/en/docs/apis-and-mcp) · [API & Component Reference](docs-site/en/api-reference/index.md) | [Webhooks](docs/webhooks.md) · [Deploy Tokens](docs/deploy-tokens.md) · [OIDC](docs/oidc.md)                                                |
+| Author `AGENT.md`, CI relevance & UI i18n    | [Flows & Extensibility](https://docs.cbnv.me/cloudforge/en/docs/interactions-and-extensibility)                                                                                                                                  | [Auto-Merge](docs/auto-merge.md) · [CI Relevance](docs/ci-relevance.md) · [Issues](docs/issues.md) · [Notifications](docs/notifications.md) |
+| Understand storage, review & Actions code    | [Architecture](https://docs.cbnv.me/cloudforge/en/docs/architecture) · [Walkthrough](https://docs.cbnv.me/cloudforge/en/docs/walkthrough)                                                                                        | [Chinese Living Guide](repo-docs/README.md) · [One Real Run](repo-docs/walkthroughs/one-real-run.md) · [Code Map](repo-docs/code-map.md)    |
+| Upgrade D1 schema, inspect ADRs & contribute | [Migrations & ADRs](https://docs.cbnv.me/cloudforge/en/docs/changelog-and-migrations) · [Code Map](https://docs.cbnv.me/cloudforge/en/docs/code-map)                                                                             | [Updating](docs/updating.md) · [Development](docs/development.md) · [Contributing](CONTRIBUTING.md)                                         |
 
 ## License & Attribution
 

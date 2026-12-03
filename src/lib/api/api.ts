@@ -46,6 +46,12 @@ export async function apiFetch<T>(
   return localizeAgents(body) as T;
 }
 
+/** A plain-text GET used for Actions logs; retain the original native fetch semantics. */
+export async function apiText(path: string): Promise<string> {
+  const res = await fetch(path, { credentials: 'include' });
+  return res.ok ? res.text() : '';
+}
+
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     const b = e.body;

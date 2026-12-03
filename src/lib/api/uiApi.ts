@@ -1,6 +1,6 @@
 // Modified by CyberNova for the CloudForge fork (forked 2026-10-22). Originally Apache-2.0 (see LICENSES/Apache-2.0.txt).
 // Modifications by CyberNova are licensed under AGPL-3.0-only with Additional Terms (see LICENSE-ADDITIONAL_TERMS-zh-CN.md; ref: LICENSE-ADDITIONAL_TERMS-en.md).
-import { apiFetch } from './api';
+import { apiFetch, apiText } from './api';
 
 export type User = {
   id: string;
@@ -1964,11 +1964,9 @@ export const api = {
     jobId: string,
     step: number
   ) => {
-    const res = await fetch(
-      `${r(o, n)}/actions/runs/${num}/jobs/${jobId}/steps/${step}/logs`,
-      { credentials: 'include' }
+    return apiText(
+      `${r(o, n)}/actions/runs/${num}/jobs/${jobId}/steps/${step}/logs`
     );
-    return res.ok ? res.text() : '';
   },
   cancelRun: (o: string, n: string, num: number) =>
     apiFetch(`${r(o, n)}/actions/runs/${num}/cancel`, { method: 'POST' }),

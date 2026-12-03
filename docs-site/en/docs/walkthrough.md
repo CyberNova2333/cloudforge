@@ -26,3 +26,11 @@ pnpm test:workers worker/src/__tests__/git/git-http.test.ts worker/src/__tests__
 ```
 
 Continue to [Git, Artifacts & R2 LFS](/en/docs/modules/git-and-storage) or [Code Map & Contributing](/en/docs/code-map).
+
+## Independent read-only demo path
+
+The [public repository demo](https://cloudforge.cbnv.me/) loads a static application composed from real CloudForge components. Only fixed example routes enter repository views. A build-time transport substitution answers JSON and log reads from memory, without entering the Worker, authentication, Git or recovery flow above. Discussion and successful/failed CI records are original fictional data, not evidence of execution.
+
+Read-only capabilities, unavailable controls, the exact GET whitelist and CSP enforce the demo boundary. Unknown requests and writes return no valid data. Local language, theme and list-view preferences may use browser storage. Known old documentation URLs point to fixed corresponding central pages; unknown routes never become valid details.
+
+Maintainers run `pnpm public-demo:build` from a clean checkout and `pnpm public-demo:verify --expected-commit <full SHA>` against the complete artifact. Development `--test-build` output claims no published source identity. Source/license links and per-file hashes are included. Publication still requires checking the fixed HTTPS origin’s sourceCommit, testBuild=false and actual asset bytes, followed by browser interaction/network acceptance.

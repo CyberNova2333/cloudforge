@@ -11,12 +11,18 @@ import { PageHead } from '@/components/ui/PageHead';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadError } from '@/components/ui/Notice';
 import { t } from '@/lib/i18n/i18n';
+import {
+  usePublicDemo,
+  demoText,
+  demoUnavailable,
+} from '@/lib/ui/PublicDemoContext';
 
 /**
  * Home for someone without an account: the instance's public repositories (`GET /api/repos` lists only those
  * without a session), newest activity first, and a way to sign in.
  */
 export default function PublicHome() {
+  const demo = usePublicDemo();
   const appName = useAppName();
   const signIn = useSignInHref();
   const repos = useQuery({ queryKey: qk.repos, queryFn: api.repos });
@@ -27,14 +33,32 @@ export default function PublicHome() {
         icon="repo"
         crumbs={[{ label: t('Public repositories') }]}
         title={t('Public repositories')}
-        lede={t(
-          'Repositories on {name} that anyone can read and clone. Members sign in to see everything shared with them.',
-          { name: appName }
-        )}
+        lede={
+          demo
+            ? demoText(
+                '使用固定原创样例浏览真实的 CloudForge 仓库界面。此站点没有登录、克隆或写入能力。',
+                'Explore the real CloudForge repository interface with fixed, original examples. Sign-in, cloning and writes are unavailable here.'
+              )
+            : t(
+                'Repositories on {name} that anyone can read and clone. Members sign in to see everything shared with them.',
+                { name: appName }
+              )
+        }
         actions={
-          <Link className="btn primary" to={signIn}>
-            {t('Sign in')}
-          </Link>
+          demo ? (
+            <button
+              type="button"
+              className="btn"
+              disabled
+              title={demoUnavailable()}
+            >
+              {t('Sign in')}
+            </button>
+          ) : (
+            <Link className="btn primary" to={signIn}>
+              {t('Sign in')}
+            </Link>
+          )
         }
       />
       {repos.isError ? (

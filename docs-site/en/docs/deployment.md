@@ -54,3 +54,24 @@ pnpm db:migrate:local
 pnpm dev             # Starts Vite + local workerd at http://localhost:8080
 pnpm seed:demo       # Optional: seeds sample PRs, stacks, review findings, and runs
 ```
+
+## Public read-only demo maintenance
+
+The public site at [cloudforge.cbnv.me](https://cloudforge.cbnv.me/) uses fictional, bundled examples and no Cloudflare backend or credentials. It is separate from the instance deployment modes above. Its authoritative documentation is [the central documentation site](https://docs.cbnv.me/cloudforge/en/).
+
+From the repository root, after installing locked dependencies:
+
+```sh
+pnpm public-demo:build --test-build
+pnpm public-demo:verify
+```
+
+This local output records testBuild=true and sourceCommit=null. A release omits `--test-build` and requires a clean checkout. The manual `public-demo.yml` workflow only runs on main and executes the original production build, typecheck, notices check and complete test suite before packaging and deploying the full site. It does not deploy the Worker or require production secrets.
+
+Manual dispatch requires the complete `source_sha`. Both the build and deployment verify that it remains the current main commit. The workflow summary records the SHA-256 of the uploaded artifact’s `demo-info.json`. Obtain that digest from this exact CI artifact or its trusted build output, never from the live site itself or a different local build with a different timestamp:
+
+```sh
+pnpm public-demo:verify --url https://cloudforge.cbnv.me/ --expected-commit <SOURCE_SHA> --expected-receipt-sha <CI_RECEIPT_SHA256>
+```
+
+The artifact includes exact source links, license notices and file hashes. Known legacy documentation URLs, including the architecture diagram, redirect to fixed central pages with canonical and clickable fallbacks. JavaScript preserves query/hash; the no-JavaScript refresh uses the fixed target. Unknown demo paths stay unavailable. The existing documentation snapshot publication remains independent.

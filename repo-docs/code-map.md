@@ -255,3 +255,19 @@ SSO 的两个额外修改入口：
 
 旧的多父落地若没有准确基点证据，会拒绝自动回退。读不到 Git 对象或历史范围不完整时，合并检查要求重试，
 不推断为“没有共享提交”。容器系统包与全局 npm 的依赖核验见[开发说明](../docs/development.md#process-and-runner-dependency-boundaries)。
+
+## 公开只读演示入口
+
+`src/public-demo/main.tsx` 与 `DemoApp.tsx` 只装配既有仓库组件、主题和有限路由，不装配生产登录或管理入口。`fixtures.ts` 是原创虚构数据；`transport.ts` 仅接受明确的 GET 路径与参数，返回独立数据副本，拒绝写入、凭据、未知仓库、文件、记录和歧义参数。仓库权限为 read=true、write/admin=false。未知页面在装配仓库组件前显示不可用。
+
+`vite.config.ts` 仅在 `public-demo` mode 安装 `scripts/public-demo/vite-plugin.ts`，将生产 API、认证与实时更新模块精确替换为本地只读实现；默认构建保持原插件与行为。`PublicDemoContext` 默认 false，只负责演示文案和不可用控件。生产 `apiText` 保留原 Actions 日志的相对原生 fetch、credentials=include、非成功响应空串及异常传播；演示中的 JSON 与文本读取均走精确白名单。
+
+`scripts/public-demo/build.mjs` 先构建临时完整站点，再由 `artifact.mjs` 检查有限路由、公开资产、许可与逐文件尺寸/SHA-256，校验成功才替换输出。正式构建要求干净工作树与精确 sourceCommit；`--test-build` 输出 testBuild=true、sourceCommit=null。原主题脚本的实际字节决定 CSP 哈希；connect-src、form-action、worker-src 均为 none。原 ELK 裁除和许可 banner 插件继续执行，不新增依赖。
+
+`policy.mjs` 依据实际文档源码为已知旧路径生成中央文档跳转，独立于演示路由。固定目标保留 query/hash；无 JavaScript 时保留 canonical、可点击链接和固定目标刷新，不声称动态保留后缀。`public-demo.yml` 仅允许 main 手动完整构建与发布，先执行原生产构建、类型、许可和全部测试；原文档快照工作流不变。
+
+回归入口：`scripts/public-demo/public-demo.test.ts` 随现有 `pnpm test` 的 Node 测试集合执行；`src/lib/api/uiApi.test.ts` 验证日志抽取前后的生产行为。真实浏览器验收另行记录，单元测试或静态回执不代表实际部署成功。
+
+中央文档语言由 `docs-site/.vitepress/theme/i18n.ts` 维护：仅实际项目中立根首页按浏览器或已保存偏好选择语言，明确中英文深链优先；Layout 和增强入口传递真实 base。菜单只为同源同项目的精确对等语言页补回遗漏的 query，保留目标 hash、原异步路由钩子与单次 history。14 项语言回归已接入原 `docs:build`，不改浏览器其他存储或文档发布权限。
+
+线上 `verify.mjs` 只接受固定公开域名，并先核对外部提供的本次 CI 原始回执 SHA-256，再检查精确源码身份和全部资产。手动发布的 source_sha 在构建与部署前分别和当前 main 比较；CI 输出该次产物回执摘要，不从线上自报身份推断一致。

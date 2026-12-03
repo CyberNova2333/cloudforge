@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { api, type Contents, type RepoDetail } from '@/lib/api/uiApi';
 import { formatBytes } from '@/lib/utils/format';
 import { t, tx } from '@/lib/i18n/i18n';
+import { usePublicDemo, demoUnavailable } from '@/lib/ui/PublicDemoContext';
 import {
   inLineRange,
   isMarkdownPath,
@@ -93,6 +94,7 @@ function CodeTable({
 
 /** A file: its latest commit, size and actions, then its content (or why there is none to show). */
 export function BlobView({ repo, data }: { repo: RepoDetail; data: Contents }) {
+  const demo = usePublicDemo();
   const f = data.file!;
   const o = repo.owner.username;
   const raw = api.rawUrl(o, repo.name, data.ref, data.path);
@@ -134,9 +136,20 @@ export function BlobView({ repo, data }: { repo: RepoDetail; data: Contents }) {
             ]}
           />
         )}
-        <a href={raw} className="btn small" target="_blank" rel="noreferrer">
-          {t('Raw')}
-        </a>
+        {demo ? (
+          <button
+            type="button"
+            className="btn small"
+            disabled
+            title={demoUnavailable()}
+          >
+            {t('Raw')}
+          </button>
+        ) : (
+          <a href={raw} className="btn small" target="_blank" rel="noreferrer">
+            {t('Raw')}
+          </a>
+        )}
         {f.text !== null && (
           <CopyButton
             text={f.text}

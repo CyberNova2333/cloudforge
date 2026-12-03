@@ -7,7 +7,7 @@
 **上游仓库地址：** `https://github.com/CyberNova2333/cloudforge`  
 **所对应的仓库版本及发行物：** `main` 分支（基于提交 `b4cd126e` 及本次 v1.6.7-r4 合规更新工作树）  
 **记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪源码（含 GitOrange Apache-2.0 上游基线与 CyberNova 分叉后新增/修改代码）、`THIRD_PARTY_NOTICES.md` 自动推导的 344 个随包 npm 生产依赖、`public/licenses/` 字体与前端声明、`actions/runner/` 自定义 Expat 与 Git LFS 构建配方，以及 `docs-site/` 自托管字体与脚本。本次审计已通过 `vite.config.ts` 的 `stripMermaidElk()` 将存在 EPL-2.0 兼容冲突且未使用的 `elkjs@0.9.3` 从前端构建产物中彻底剔除（`THIRD_PARTY_NOTICES.md` 现确认 Copyleft 组件为 `None.`）。未核实范围：用户自建 Runner 容器内操作系统基础包及仅开发期使用的 `devDependencies`（不随应用分发）。  
-**清单最后更新日期：** `2026-12-01`  
+**清单最后更新日期：** `2026-12-03`
 **配套附加条款：** [中文完整文本](./LICENSE-ADDITIONAL_TERMS-zh-CN.md)；[英文参考译文](./LICENSE-ADDITIONAL_TERMS-en.md)；[工程实施指南](./IMPLEMENTATION-GUIDE.zh-en.md)
 
 > **填写状态：本清单已依据本仓库实际文件、Git 提交历史与各上游/字体原始许可文本核实填写。** 四个分区的排列与配套附加条款 v1.6.7-r4 第 3.2、7.1 款一致；本清单如实记录已核实范围与未覆盖范围，不扩大或缩减任何上游有效许可证授予的权利，也不以列名方式向第三方材料追加限制。
@@ -139,6 +139,12 @@ CloudForge 的原创品牌标识（`public/cloudforge-*.{svg,png}`）由 CyberNo
 - **授权主体与依据 / Licensor and basis**：CyberNova 对其享有相应许可权的原创文档作出本独立授权；未来贡献以可核实的实际授权记录为准。
 - **许可证 / License**：保留原有效许可；另行授予非排他性的 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。该授权不撤销、替代或限制此前已经有效授予的任何许可，不修改 AGPLv3 附加条款。
 - **发布边界 / Publication**：统一文档站计划发布于 https://docs.cbnv.me/cloudforge/；文档源码仍在本项目维护，中央仓库仅聚合经批准的编译产物。本记录不表示全部产物已完成第三方许可核验或上线。
+
+### 公开只读演示资产记录 / Read-only public demo assets
+
+`src/public-demo/fixtures.ts` 中的仓库、人物、源码片段、提交、议题、PR、CI 记录与日志为本轮原创虚构演示内容；未复制真实私有仓库、凭据、生产记录或商业样例。相关新增实现按本项目 AGPL-3.0-only 与既有附加条款提供。站点复用现有 CloudForge 标识、Primer 界面和已登记字体，不引入新的图片、字体、运行依赖或第三方样例。
+
+The public demo uses original fictional fixtures and the existing project assets. Its complete artifact retains the original license banners, first-party and upstream license texts, Additional Terms, third-party notices and font licenses. Corresponding source links identify the exact published commit; test builds explicitly claim no published source identity. ELK remains excluded by the existing Vite plugin.
 
 ---
 

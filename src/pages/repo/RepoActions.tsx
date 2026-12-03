@@ -6,6 +6,11 @@ import { ClockIcon, PlayIcon } from '@primer/octicons-react';
 import { api, qk, type RepoDetail, type WorkflowRun } from '@/lib/api/uiApi';
 import { duration, shortSha, timeAgo } from '@/lib/utils/format';
 import { t, tn, tx } from '@/lib/i18n/i18n';
+import {
+  usePublicDemo,
+  demoText,
+  demoUnavailable,
+} from '@/lib/ui/PublicDemoContext';
 import { parseActionsView } from '@/lib/agents/agentRuns';
 import { useNow } from '@/lib/utils/useNow';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -50,6 +55,7 @@ function trigger(run: WorkflowRun) {
 }
 
 export default function RepoActions() {
+  const demo = usePublicDemo();
   const repo = useOutletContext<RepoDetail>();
   const [params, setParams] = useSearchParams();
   const view = parseActionsView(params);
@@ -62,9 +68,16 @@ export default function RepoActions() {
         crumbs={[{ label: t('Actions') }]}
         title={t('Actions')}
         tab="actions"
-        lede={t(
-          'Your workflows run on Cloudflare Containers. Every AI process CloudForge runs, such as reviews, rebases and conflict fixes, is listed under Agent runs.'
-        )}
+        lede={
+          demo
+            ? demoText(
+                '以下成功与失败记录均为固定样例。此演示不启动容器、工作流或 AI 任务。',
+                'The successful and failed runs below are fixed examples. This demo starts no containers, workflows or AI tasks.'
+              )
+            : t(
+                'Your workflows run on Cloudflare Containers. Every AI process CloudForge runs, such as reviews, rebases and conflict fixes, is listed under Agent runs.'
+              )
+        }
       />
       <nav className="act-tabs" aria-label={t('Actions')}>
         <Link
@@ -73,15 +86,38 @@ export default function RepoActions() {
         >
           {t('Workflow runs')}
         </Link>
-        <Link
-          to={`${base}/actions?agent=all`}
-          aria-current={view.mode === 'agents' ? 'page' : undefined}
-        >
-          {t('Agent runs')}
-        </Link>
+        {demo ? (
+          <button
+            className="btn small"
+            type="button"
+            disabled
+            title={demoUnavailable()}
+          >
+            {demoText('AI 任务不可用', 'Agent runs unavailable')}
+          </button>
+        ) : (
+          <Link
+            to={`${base}/actions?agent=all`}
+            aria-current={view.mode === 'agents' ? 'page' : undefined}
+          >
+            {t('Agent runs')}
+          </Link>
+        )}
       </nav>
       {view.mode === 'agents' ? (
-        <AgentRunList key={view.kind ?? 'all'} repo={repo} kind={view.kind} />
+        demo ? (
+          <section className="panel pad">
+            <h2>{demoText('AI 任务不可用', 'Agent runs unavailable')}</h2>
+            <p>
+              {demoText(
+                '公开演示没有 AI 服务或运行记录；不会连接后端或执行任务。',
+                'The public demo has no AI service or run history. It connects to no backend and executes no tasks.'
+              )}
+            </p>
+          </section>
+        ) : (
+          <AgentRunList key={view.kind ?? 'all'} repo={repo} kind={view.kind} />
+        )
       ) : (
         <WorkflowRuns
           repo={repo}

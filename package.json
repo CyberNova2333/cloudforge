@@ -33,7 +33,9 @@
     "test:watch": "vitest --config worker/vitest.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "public-demo:build": "node scripts/public-demo/build.mjs",
+    "public-demo:verify": "node scripts/public-demo/verify.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,css,md,html}": "prettier --write"
