@@ -86,6 +86,8 @@ Worker 按业务归属组织。各域的 `http/` 保存 HTTP 路由或协议适�
 
 表中路径均相对于 `worker/src/`。编码会话在 `worker/src/pulls/sessions.ts`，浏览器会话在 `worker/src/auth/session.ts`；合并队列在 `worker/src/merge/queue.ts`，Actions 调度队列在 `worker/src/actions/queue.ts`。修改时应先确认所指对象，避免仅凭相似文件名选错模块。
 
+Worker 测试的私有 Actions 队列由 [`worker/src/__tests__/helpers/actions-queues.ts`](../worker/src/__tests__/helpers/actions-queues.ts) 按随机名称登记；[`worker/test/setup.ts`](../worker/test/setup.ts) 在原后台等待阶段之后，等待取消这些夹具的闹钟并核对结果，再进入文件收尾。清理重新取得当前上下文中的 stub，只处理已登记名称，不删除队列行、D1 或 R2 数据；未登记队列不受影响。这个测试生命周期边界不改变生产的五分钟回收周期，也不代替完整测试包装器正常退出的门禁。
+
 站点设置的保存和恢复默认从[管理入口](../worker/src/instance/http/admin-router.ts)进入[设置服务](../worker/src/instance/settings.ts)。入口只捕获一次管理员浏览器证明，服务在实际写入时检查；恢复默认即使没有覆盖行也要确认该证明仍有效。这个入口负责实例配置，团队和协作者授权仍在各自领域，完整范围见[权限现状](../docs/permissions.md#当前授权管理写入)。
 
 仓库设置由[仓库 HTTP 入口](../worker/src/repositories/http/repos-router.ts)捕获原浏览器证明，再交给[仓库设置服务](../worker/src/repositories/settings.ts)做输入规范化、实际写入的授权与设置快照比较、成功回执及审计。更新冲突需要刷新后重新提交；近期身份验证的界面仍复用共用 API 流程。这个服务只负责现有设置字段，创建、删除和协作者管理保留各自入口。

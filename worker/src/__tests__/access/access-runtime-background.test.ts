@@ -18,6 +18,7 @@ import {
   type PiUsage,
 } from '../../review/pi-contract';
 import { resetAccessRuntimeFixture } from '../helpers/access-runtime';
+import { testActionsQueue } from '../helpers/actions-queues';
 
 async function fencedEnv() {
   const DB = await resetAccessRuntimeFixture();
@@ -194,7 +195,7 @@ describe('后台运行时准入围栏', () => {
 
   it('队列围栏保留已占容量、等待作业和恢复闹钟，不顺带启动下一项', async () => {
     const runtime = await fencedEnv();
-    const stub = env.ACTIONS_QUEUE.getByName(`runtime-${crypto.randomUUID()}`);
+    const stub = testActionsQueue();
     await runInDurableObject(stub, async (instance, state) => {
       const queue = instance as unknown as ActionsQueue;
       const request = (jobId: string) => ({

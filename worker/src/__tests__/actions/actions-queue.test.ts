@@ -1,10 +1,11 @@
 // Modified by CyberNova for the CloudForge fork (forked 2026-10-22). Originally Apache-2.0 (see LICENSES/Apache-2.0.txt).
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { env, runInDurableObject } from 'cloudflare:test';
 import {
   FRESH_WAIT_MS,
   MAX_RECHECK_MS,
   RECLAIM_MARGIN_MS,
+  SWEEP_MS,
   slotRecheck,
   type ActionsQueue,
   type ActionsQueueApi,
@@ -12,6 +13,10 @@ import {
 } from '../../actions/queue';
 import { actionsQueue } from '../../actions/queue';
 import { bootstrapAdmin, call, makeEnv, settle } from '../helpers/app';
+import {
+  clearOwnedQueueAlarms,
+  testActionsQueue,
+} from '../helpers/actions-queues';
 import { commitPaths } from '../helpers/seed';
 import {
   CI,
@@ -25,7 +30,7 @@ import {
 
 /** A queue of its own: tests share storage, so each one names a fresh instance. */
 const fresh = (): ActionsQueueApi => {
-  const stub = env.ACTIONS_QUEUE.getByName(`unit-${crypto.randomUUID()}`);
+  const stub = testActionsQueue();
   const q = stub as unknown as ActionsQueueApi;
   return {
     acquire: (request) => q.acquire(request),
@@ -266,7 +271,7 @@ describe('ActionsQueue 空位回收', () => {
       .run();
     const stopped: string[] = [];
     let fails = true;
-    const stub = env.ACTIONS_QUEUE.getByName(`unit-${crypto.randomUUID()}`);
+    const stub = testActionsQueue();
     await runInDurableObject(stub, async (obj) => {
       (obj as unknown as { env: CloudflareBindings }).env = {
         ...env,
@@ -414,7 +419,7 @@ describe('ActionsQueue 空位回收', () => {
       [killedRun]: 'terminated',
       [aliveRun]: 'running',
     };
-    const stub = env.ACTIONS_QUEUE.getByName(`unit-${crypto.randomUUID()}`);
+    const stub = testActionsQueue();
     const result = await runInDurableObject(stub, async (obj) => {
       const instance = obj as unknown as ActionsQueue;
       // The test config has no Workflow binding: give the object a fake one.
@@ -461,7 +466,7 @@ describe('ActionsQueue 空位回收', () => {
     const holderRun = await seed([[holder, 'in_progress']]);
     const waiterRun = await seed([[waiter, 'queued']]);
     const asked: string[] = [];
-    const stub = env.ACTIONS_QUEUE.getByName(`unit-${crypto.randomUUID()}`);
+    const stub = testActionsQueue();
     const [fresh10, stale] = await runInDurableObject(stub, async (obj) => {
       const instance = obj as unknown as ActionsQueue;
       (instance as unknown as { env: CloudflareBindings }).env = {
@@ -846,7 +851,7 @@ describe('作业队列故障与重启', () => {
     async (failure) => {
       const id = `stuck-${crypto.randomUUID()}`;
       const runId = await seedRun([[id, 'in_progress']]);
-      const stub = env.ACTIONS_QUEUE.getByName(`unit-${crypto.randomUUID()}`);
+      const stub = testActionsQueue();
       let failStop = true;
       await runInDurableObject(stub, async (obj) => {
         (obj as unknown as { env: CloudflareBindings }).env = {
@@ -1107,5 +1112,87 @@ describe('作业队列故障与重启', () => {
     expect(await h.run(queued.id)).toBe('success');
     expect(calls.started).toBe(4);
     expect(h.boots).toHaveLength(1);
+  });
+});
+
+describe('测试队列闹钟的用例生命周期', () => {
+  const owned: { id: string; jobId: string }[] = [];
+
+  it('两种真实队列夹具都会设置五分钟闹钟', async () => {
+    const t = makeEnv({ actions: true });
+    const stubs = [
+      testActionsQueue(),
+      t.env.ACTIONS_QUEUE.getByName('instance'),
+    ];
+    for (const [index, stub] of stubs.entries()) {
+      const jobId = 'fixture-' + index;
+      owned.push({ id: stub.id.toString(), jobId });
+      const before = Date.now();
+      await (stub as unknown as ActionsQueueApi).acquire(ask(jobId, 1));
+      const alarm = await runInDurableObject(stub, (_instance, state) =>
+        state.storage.getAlarm()
+      );
+      expect(alarm).toBeGreaterThanOrEqual(before + SWEEP_MS);
+      expect(alarm).toBeLessThanOrEqual(Date.now() + SWEEP_MS);
+    }
+  });
+
+  afterAll(async () => {
+    // Runs after the setup afterEach hook: a missing cleanup is a real failure.
+    try {
+      expect(owned).toHaveLength(2);
+      for (const { id, jobId } of owned) {
+        const stub = env.ACTIONS_QUEUE.get(env.ACTIONS_QUEUE.idFromString(id));
+        await runInDurableObject(stub, async (_instance, state) => {
+          expect(await state.storage.getAlarm()).toBeNull();
+          expect(
+            state.storage.sql
+              .exec<{ job_id: string }>('SELECT job_id FROM entries')
+              .toArray()
+          ).toEqual([{ job_id: jobId }]);
+        });
+      }
+    } finally {
+      // Also leave no alarms behind when demonstrating the unfixed red case.
+      for (const { id } of owned) {
+        const stub = env.ACTIONS_QUEUE.get(env.ACTIONS_QUEUE.idFromString(id));
+        await runInDurableObject(stub, (_instance, state) =>
+          state.storage.deleteAlarm()
+        );
+      }
+    }
+  });
+});
+
+describe('测试队列闹钟的所有权边界', () => {
+  it('只清自有闹钟，保留未登记队列的闹钟与所有队列数据', async () => {
+    const owned = testActionsQueue();
+    const sentinelName = 'untracked-sentinel-' + crypto.randomUUID();
+    const sentinel = () => env.ACTIONS_QUEUE.getByName(sentinelName);
+    const sentinelAlarm = Date.now() + SWEEP_MS;
+    try {
+      await (owned as unknown as ActionsQueueApi).acquire(ask('kept', 1));
+      await runInDurableObject(sentinel(), async (_instance, state) => {
+        await state.storage.put('ownership-marker', 'untouched');
+        await state.storage.setAlarm(sentinelAlarm);
+      });
+      await clearOwnedQueueAlarms();
+      await runInDurableObject(owned, async (_instance, state) => {
+        expect(await state.storage.getAlarm()).toBeNull();
+        expect(
+          state.storage.sql
+            .exec<{ job_id: string }>('SELECT job_id FROM entries')
+            .toArray()
+        ).toEqual([{ job_id: 'kept' }]);
+      });
+      await runInDurableObject(sentinel(), async (_instance, state) => {
+        expect(await state.storage.getAlarm()).toBe(sentinelAlarm);
+        expect(await state.storage.get('ownership-marker')).toBe('untouched');
+      });
+    } finally {
+      await runInDurableObject(sentinel(), (_instance, state) =>
+        state.storage.deleteAlarm()
+      );
+    }
   });
 });

@@ -3,6 +3,7 @@
 import { applyD1Migrations, env } from 'cloudflare:test';
 import { afterEach, beforeEach } from 'vitest';
 import { drainBackground } from '../src/__tests__/helpers/background';
+import { clearOwnedQueueAlarms } from '../src/__tests__/helpers/actions-queues';
 
 // Idempotent: with shared storage only the first test file applies them.
 await applyD1Migrations(env.DB, env.TEST_D1_MIGRATIONS);
@@ -43,7 +44,12 @@ beforeEach(async () => {
 
 // A test ends when the work it handed to ctx.waitUntil ends: otherwise that work runs into the next test, after its
 // tables were emptied, or past the worker's last file into its shutdown (helpers/background.ts).
-afterEach(() => drainBackground());
+// A private ActionsQueue may still have its five-minute sweep scheduled after its test.
+// Stop only owned fixture alarms before this file loses its module-runner context.
+afterEach(async () => {
+  await drainBackground();
+  await clearOwnedQueueAlarms();
+});
 
 // Tests never reach the internet: a fetch to any host but this machine (GitHub for an action's action.yml,
 // Cloudflare's APIs) fails at once, as an unreachable host would. A real attempt can hang on its TLS handshake on a

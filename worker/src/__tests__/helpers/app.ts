@@ -3,6 +3,7 @@ import { env } from 'cloudflare:test';
 import { app } from '../../index';
 import { createFakeArtifacts } from './fake-artifacts';
 import { trackBackground } from './background';
+import { testActionsQueueNamespace } from './actions-queues';
 
 /** Recording fakes for the Actions Workflow and JobRunner bindings. */
 function fakeActions() {
@@ -46,10 +47,7 @@ function fakeActions() {
   };
   // The real ActionsQueue Durable Object, under a name of its own per makeEnv() so tests never
   // share slots (test files share storage).
-  const queueName = `test-${crypto.randomUUID()}`;
-  const ACTIONS_QUEUE = {
-    getByName: () => env.ACTIONS_QUEUE.getByName(queueName),
-  };
+  const ACTIONS_QUEUE = testActionsQueueNamespace();
   return {
     bindings: { ACTIONS_RUN, JOB_RUNNER, MERGE_RESOLUTION, ACTIONS_QUEUE },
     started,
