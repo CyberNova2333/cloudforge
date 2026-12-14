@@ -4,7 +4,7 @@
 # for checkout and the build tools most projects expect. Keep it lean: every MB here is paid
 # once per host on the first job's cold start.
 # Pinned by digest (the tag alone can be moved under every deploy); Dependabot proposes new digests.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-trixie@sha256:c65ecfe613b539ac74c62a4c3b2c27e8f8a6076384c8f27e8a3c0f3be17cc385 AS git-lfs-build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS git-lfs-build
 ARG TARGETARCH
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
 WORKDIR /src
