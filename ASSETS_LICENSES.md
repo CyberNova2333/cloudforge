@@ -7,7 +7,7 @@
 **上游仓库地址：** `https://github.com/CyberNova2333/cloudforge`  
 **所对应的仓库版本及发行物：** `main` 分支（基于提交 `b4cd126e` 及本次 v1.6.7-r4 合规更新工作树）  
 **记录覆盖范围及尚未核实部分：** 已核实本仓库全部受 Git 跟踪源码（含 GitOrange Apache-2.0 上游基线与 CyberNova 分叉后新增/修改代码）、`THIRD_PARTY_NOTICES.md` 自动推导的 344 个随包 npm 生产依赖、`public/licenses/` 字体与前端声明、`actions/runner/` 自定义 Expat 与 Git LFS 构建配方，以及 `docs-site/` 自托管字体与脚本。本次审计已通过 `vite.config.ts` 的 `stripMermaidElk()` 将存在 EPL-2.0 兼容冲突且未使用的 `elkjs@0.9.3` 从前端构建产物中彻底剔除（`THIRD_PARTY_NOTICES.md` 现确认 Copyleft 组件为 `None.`）。未核实范围：用户自建 Runner 容器内操作系统基础包及仅开发期使用的 `devDependencies`（不随应用分发）。  
-**清单最后更新日期：** `2026-12-03`
+**清单最后更新日期：** `2026-12-16`
 **配套附加条款：** [中文完整文本](./LICENSE-ADDITIONAL_TERMS-zh-CN.md)；[英文参考译文](./LICENSE-ADDITIONAL_TERMS-en.md)；[工程实施指南](./IMPLEMENTATION-GUIDE.zh-en.md)
 
 > **填写状态：本清单已依据本仓库实际文件、Git 提交历史与各上游/字体原始许可文本核实填写。** 四个分区的排列与配套附加条款 v1.6.7-r4 第 3.2、7.1 款一致；本清单如实记录已核实范围与未覆盖范围，不扩大或缩减任何上游有效许可证授予的权利，也不以列名方式向第三方材料追加限制。
@@ -39,6 +39,7 @@
 | `P-01`   | CyberNova（项目维护者、原作者、版权持有人、许可人；Git 角色：Committer, Author） | `https://github.com/CyberNova2333` / `295488275+CyberNova2333@users.noreply.github.com` | 自 2026-10-22 分叉自 GitOrange 起，由 CyberNova 原创编写的新增模块、功能修改、安全加固代码、原创标识（`public/cloudforge-*.{svg,png}`）及文档（不含上游 GitOrange 原有 Apache-2.0 代码） | 本仓库 Git 完整提交历史（至 `b4cd126e`）及根目录 `meta.json` | `[附加条款：已明确同意]`（见 `AUTH-01`） |
 | `P-02`   | Cho Yin Yong（上游基线历史作者；Git 角色：Committer, Author）                    | `https://github.com/choyiny` / `choyiny@users.noreply.github.com, choyin@xyspace.dev`   | 分叉基线前的上游历史提交（详情与原始许可见第三分区 `C-01`）                                                                                                                              | 本仓库保留的上游分叉前 Git 提交历史                          | `[附加条款：未发表意见]`（见 `AUTH-02`） |
 | `P-03`   | Mahmoud H.（上游基线历史作者；Git 角色：Committer, Author）                      | `https://github.com/MahmoudHalat` / `17732306+MahmoudHalat@users.noreply.github.com`    | 分叉基线前的上游历史提交（详情与原始许可见第三分区 `C-01`）                                                                                                                              | 本仓库保留的上游分叉前 Git 提交历史                          | `[附加条款：未发表意见]`（见 `AUTH-03`） |
+| `P-04`   | GLM（Git 贡献者；Git 角色：Co-authored-by）                                      | `noreply@z.ai`                                                                          | 见本仓库 Git 提交历史（待维护者核实具体材料与权属范围）                                                                                                                                  | 本仓库 Git 提交历史（自动检测新增）                          | `[附加条款：未发表意见]`（见 `AUTH-04`） |
 
 ### 1.2 授权事实与范围索引
 
@@ -49,6 +50,7 @@
 | `AUTH-01`；`P-01`      | CyberNova（本人，对其原创受版权保护材料享有完整版权与许可权限） | 自 2026-10-22 分叉自 GitOrange 起，由 CyberNova 原创编写的新增模块、功能修改、安全加固代码、原创标识（`public/cloudforge-*.{svg,png}`）及文档（不含上游 GitOrange 原有 Apache-2.0 代码）（至当前提交 `b4cd126e` 及后续由本人提交并标明适用的版本） | 已明确同意适用 `LICENSE-ADDITIONAL_TERMS-zh-CN.md` **v1.6.7-r4** 全部附加要求（第 7(b)/(c)/(d) 条） | 已明确授权适用 `LICENSE-ADDITIONAL_TERMS-zh-CN.md` **v1.6.7-r4** 第 9.5—9.6 款有条件的附加许可豁免（仅限于本人享有权利的原创部分，不代第三人授予） | 仓库根目录 `meta.json`（`additionalTermsConsent.CyberNova = true`）及仓库公开发布记录 |
 | `AUTH-02`；`P-02`      | Cho Yin Yong（上游原始贡献者；本项目未主张代表其行使额外授权）  | 仅限于上游基线分叉前的原始提交（见 `C-01`）                                                                                                                                                                                                        | 未覆盖（无该主体对本项目新增附加要求的可核实明确同意；遵循原上游许可证）                            | 未覆盖（无该主体对第 9.5—9.6 款附加许可的可核实明确授权；遵循原上游许可证）                                                                        | 上游原有有效许可证（见第三分区 `C-01` 与对应许可文件）；`meta.json` 未列入同意名单    |
 | `AUTH-03`；`P-03`      | Mahmoud H.（上游原始贡献者；本项目未主张代表其行使额外授权）    | 仅限于上游基线分叉前的原始提交（见 `C-01`）                                                                                                                                                                                                        | 未覆盖（无该主体对本项目新增附加要求的可核实明确同意；遵循原上游许可证）                            | 未覆盖（无该主体对第 9.5—9.6 款附加许可的可核实明确授权；遵循原上游许可证）                                                                        | 上游原有有效许可证（见第三分区 `C-01` 与对应许可文件）；`meta.json` 未列入同意名单    |
+| `AUTH-04`；`P-04`      | GLM（尚未核实实际声明主体与代表权限）                           | 见本仓库 Git 历史中对应提交（待核实）                                                                                                                                                                                                              | 未覆盖（尚无可核实明确同意；自动化工作流不代授同意）                                                | 未覆盖（尚无可核实明确授权；不得由提交记录推定）                                                                                                   | 尚无可核实明确意见；依 v1.6.7-r4 第 1.7—1.9 款保留原基础许可边界                      |
 
 ### 1.3 应保留的项目材料声明
 
