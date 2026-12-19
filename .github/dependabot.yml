@@ -48,6 +48,8 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # CloudForge 平台内置动作，GitHub 上不存在同名仓库
+      - dependency-name: 'cloudforge/relevance'
     groups:
       minor-and-patch:
         update-types: [minor, patch]

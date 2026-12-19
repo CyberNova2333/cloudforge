@@ -18,10 +18,7 @@
   "license": "AGPL-3.0-only",
   "readme": {
     "primary": "zh-CN",
-    "languages": [
-      "zh-CN",
-      "en"
-    ]
+    "languages": ["zh-CN", "en"]
   },
   "docsSite": {
     "path": "docs-site",
