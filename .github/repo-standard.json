@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "repository": "CyberNova2333/cloudforge",
+  "visibility": "public",
+  "category": "app",
+  "description": "跑在自己 Cloudflare 账户里的单租户 Git 托管服务，包含 Git HTTPS/LFS 仓库、堆叠 PR、容器 CI 和 AI 辅助代码审查功能。",
+  "topics": [
+    "cloudflare-workers",
+    "code-review",
+    "git-hosting",
+    "self-hosted",
+    "stacked-prs",
+    "cloudflare-d1",
+    "git-lfs",
+    "mcp"
+  ],
+  "homepage": "https://cloudforge.cbnv.me",
+  "license": "AGPL-3.0-only",
+  "readme": {
+    "primary": "zh-CN",
+    "languages": [
+      "zh-CN",
+      "en"
+    ]
+  },
+  "docsSite": {
+    "path": "docs-site",
+    "url": "https://docs.cbnv.me/cloudforge/docs/"
+  },
+  "workflows": {
+    "ci": ".github/workflows/ci.yml",
+    "docsPages": ".github/workflows/docs-pages.yml"
+  }
+}

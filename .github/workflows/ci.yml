@@ -29,10 +29,13 @@ permissions:
 
 jobs:
   build:
+    name: 构建项目
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -78,11 +81,11 @@ jobs:
         run: pnpm test worker/src/__tests__/platform/ci-workflow.test.ts
 
   gate:
-    name: Relevance
+    name: 验证相关性
     # cloudforge/ actions exist only on CloudForge; on GitHub this job is skipped and every module runs.
     if: github.server_url != 'https://github.com'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     outputs:
       run-stacking: ${{ steps.relevance.outputs.run-stacking }}
       run-review: ${{ steps.relevance.outputs.run-review }}
@@ -110,13 +113,15 @@ jobs:
             core: The API outside the modules above (worker/src/auth/, worker/src/access/, worker/src/instance/, worker/src/members/, worker/src/repositories/, worker/src/http/, worker/src/shared/, worker/src/index.ts): repositories, pull requests and issues (worker/src/issues/service.ts, worker/src/issues/links.ts), notifications (worker/src/notifications/service.ts, worker/src/notifications/email-delivery.ts, worker/src/notifications/mentions.ts), access and visibility (worker/src/repositories/service.ts), setup and invitations, teams, Site admin and instance settings, the audit log (worker/src/audit/service.ts), branches and the branch map (worker/src/repositories/branches.ts), coding sessions (worker/src/pulls/sessions.ts), repository health (worker/src/repositories/health.ts), the Live page payload (worker/src/live/feed.ts), global search (worker/src/search/service.ts), reviewer agent presets (worker/src/agents/presets.ts), commit emails and attribution, live updates (worker/src/live/), usage and cost (worker/src/usage/), insights, the AI Gateway, API smoke tests; the MCP server (worker/src/mcp/: JSON-RPC tools) and its OAuth sign-in (better-auth OAuth provider, JWT access tokens, consent); and the web app's client-side libraries in src/lib (agent prompts, syntax highlighting, repository URLs, the stack tree and pull request state display)
 
   test-stacking:
-    name: Test (stacking)
+    name: 运行堆叠测试
     needs: [build, gate]
     if: always() && needs.build.result == 'success' && (needs.gate.result == 'skipped' || needs.gate.outputs.run-stacking == 'true')
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -147,13 +152,15 @@ jobs:
           worker/src/__tests__/stack/stacking-git.test.ts
 
   test-review:
-    name: Test (review and merge)
+    name: 运行评审测试
     needs: [build, gate]
     if: always() && needs.build.result == 'success' && (needs.gate.result == 'skipped' || needs.gate.outputs.run-review == 'true')
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -223,13 +230,15 @@ jobs:
           worker/src/__tests__/releases/release-bump.test.ts
 
   test-actions:
-    name: Test (actions and git)
+    name: 运行动作测试
     needs: [build, gate]
     if: always() && needs.build.result == 'success' && (needs.gate.result == 'skipped' || needs.gate.outputs.run-actions == 'true')
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -279,13 +288,15 @@ jobs:
           worker/src/__tests__/git/raw-files.test.ts
 
   test-core:
-    name: Test (core, mcp, ui)
+    name: 运行核心测试
     needs: [build, gate]
     if: always() && needs.build.result == 'success' && (needs.gate.result == 'skipped' || needs.gate.outputs.run-core == 'true')
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -420,11 +431,13 @@ jobs:
   # generated config, then install the tarball like a user would (npm/npx on purpose) and run it.
   # Independent of the build: it builds from a placeholder config of its own.
   package:
-    name: Package
+    name: 打包构建产物
     runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'cloudforge-standard-4' }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
