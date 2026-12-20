@@ -249,8 +249,8 @@ Shipped as WOFF2 files with the OFL text and copyright line alongside them at
 | `re2js`                                              | 1.4.0        | worker   | github:le0pard/re2js                                           |
 | `react`                                              | 18.3.1       | client   | https://github.com/facebook/react                              |
 | `react-dom`                                          | 18.3.1       | client   | https://github.com/facebook/react                              |
-| `react-router`                                       | 7.18.4       | client   | https://github.com/remix-run/react-router                      |
-| `react-router-dom`                                   | 7.18.4       | worker   | https://github.com/remix-run/react-router                      |
+| `react-router`                                       | 7.18.8       | client   | https://github.com/remix-run/react-router                      |
+| `react-router-dom`                                   | 7.18.8       | worker   | https://github.com/remix-run/react-router                      |
 | `retry`                                              | 0.13.1       | worker   | https://github.com/tim-kos/node-retry                          |
 | `rou3`                                               | 0.9.2        | worker   | https://github.com/h3js/rou3                                   |
 | `roughjs`                                            | 4.6.6        | client   | https://github.com/pshihn/rough                                |
@@ -277,7 +277,7 @@ Shipped as WOFF2 files with the OFL text and copyright line alongside them at
 | `uuid`                                               | 14.0.2       | client   | https://github.com/uuidjs/uuid                                 |
 | `verkit`                                             | 0.3.2        | worker   | https://github.com/sxzz/verkit                                 |
 | `web-streams-polyfill`                               | 3.3.3        | worker   | https://github.com/MattiasBuelens/web-streams-polyfill         |
-| `ws`                                                 | 8.22.0       | worker   | https://github.com/websockets/ws                               |
+| `ws`                                                 | 8.23.4       | worker   | https://github.com/websockets/ws                               |
 | `xml-naming`                                         | 0.3.0        | worker   | https://github.com/NaturalIntelligence/xml-naming              |
 | `zod`                                                | 4.6.7        | worker   | https://github.com/colinhacks/zod                              |
 
@@ -421,7 +421,7 @@ Shipped as WOFF2 files with the OFL text and copyright line alongside them at
 
 | Package     | Version | Artifact | Source                              |
 | ----------- | ------- | -------- | ----------------------------------- |
-| `dompurify` | 3.4.17  | client   | https://github.com/cure53/DOMPurify |
+| `dompurify` | 3.5.1   | client   | https://github.com/cure53/DOMPurify |
 
 ### 0BSD
 
