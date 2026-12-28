@@ -192,6 +192,11 @@ export function finalizeSite(
   writeNew(stage, 'licenses/index.html', licensePage);
   writeNew(stage, 'CNAME', new URL(SITE_ORIGIN).hostname + '\n');
   writeNew(stage, '.nojekyll', '');
+  writeNew(
+    stage,
+    'robots.txt',
+    'User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Claude-SearchBot\nDisallow: /\n\nUser-agent: Claude-User\nDisallow: /\n\nUser-agent: Claude-Web\nDisallow: /\n\nUser-agent: anthropic-ai\nDisallow: /\n\nUser-agent: *\nAllow: /\n'
+  );
   const files = filesUnder(stage).map((name) => {
     const bytes = readFileSync(path.join(stage, name));
     return { path: name, bytes: bytes.length, sha256: sha256(bytes) };
@@ -307,7 +312,8 @@ export function validateReceipt(receipt, expectedCommit) {
     !names.has('404.html') ||
     !names.has('licenses/index.html') ||
     !names.has('CNAME') ||
-    !names.has('.nojekyll')
+    !names.has('.nojekyll') ||
+    !names.has('robots.txt')
   )
     throw new Error('Incomplete or excessive public artifact.');
   for (const name of [
