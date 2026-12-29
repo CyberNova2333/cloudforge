@@ -40,6 +40,17 @@ export const LICENSE_FILES = [
   'THIRD_PARTY_NOTICES.md',
   'ASSETS_LICENSES.md',
 ];
+export const BLOCKED_CRAWLERS = Object.freeze([
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'Claude-Web',
+  'anthropic-ai',
+]);
+export const ROBOTS_TXT =
+  BLOCKED_CRAWLERS.map((agent) => `User-agent: ${agent}\nDisallow: /\n`).join(
+    '\n'
+  ) + '\nUser-agent: *\nAllow: /\n';
 
 export function filesUnder(directory, relative = '') {
   const result = [];
@@ -192,11 +203,7 @@ export function finalizeSite(
   writeNew(stage, 'licenses/index.html', licensePage);
   writeNew(stage, 'CNAME', new URL(SITE_ORIGIN).hostname + '\n');
   writeNew(stage, '.nojekyll', '');
-  writeNew(
-    stage,
-    'robots.txt',
-    'User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Claude-SearchBot\nDisallow: /\n\nUser-agent: Claude-User\nDisallow: /\n\nUser-agent: Claude-Web\nDisallow: /\n\nUser-agent: anthropic-ai\nDisallow: /\n\nUser-agent: *\nAllow: /\n'
-  );
+  writeNew(stage, 'robots.txt', ROBOTS_TXT);
   const files = filesUnder(stage).map((name) => {
     const bytes = readFileSync(path.join(stage, name));
     return { path: name, bytes: bytes.length, sha256: sha256(bytes) };
@@ -386,6 +393,8 @@ export function verifyLocalSite(directory, expectedCommit) {
     new URL(SITE_ORIGIN).hostname + '\n'
   )
     throw new Error('Unexpected public demo hostname.');
+  if (readFileSync(path.join(directory, 'robots.txt'), 'utf8') !== ROBOTS_TXT)
+    throw new Error('Unexpected robots.txt content.');
   return {
     ...summary,
     sourceCommit: receipt.sourceCommit,

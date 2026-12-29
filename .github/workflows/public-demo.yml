@@ -59,18 +59,13 @@ jobs:
         run: |
           pnpm public-demo:build
           pnpm public-demo:verify --expected-commit "$GITHUB_SHA"
-          pnpm public-demo:package dist/public-demo "$RUNNER_TEMP/artifact.tar" --expected-commit "$GITHUB_SHA"
           receipt_sha256="$(sha256sum dist/public-demo/demo-info.json | cut -d ' ' -f1)"
           printf 'source_sha=%s\nreceipt_sha256=%s\n' "$GITHUB_SHA" "$receipt_sha256" >> "$GITHUB_OUTPUT"
           printf 'Source commit: %s\n\nCI artifact demo-info.json SHA-256: %s\n' "$GITHUB_SHA" "$receipt_sha256" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          name: github-pages
-          path: ${{ runner.temp }}/artifact.tar
-          retention-days: 1
-          compression-level: 6
-          overwrite: false
-          if-no-files-found: error
+          path: dist/public-demo
+          include-hidden-files: true
 
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -95,5 +90,5 @@ jobs:
           [[ "$RECEIPT_SHA256" =~ ^[0-9a-f]{64}$ ]]
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
           printf 'Deploying source %s with CI artifact receipt SHA-256 %s\n' "$BUILT_SOURCE_SHA" "$RECEIPT_SHA256"
-      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment

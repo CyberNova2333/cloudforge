@@ -266,12 +266,12 @@ SSO 的两个额外修改入口：
 
 `scripts/public-demo/build.mjs` 先构建临时完整站点，再由 `artifact.mjs` 检查有限路由、公开资产、许可与逐文件尺寸/SHA-256，校验成功才替换输出。正式构建要求干净工作树与精确 sourceCommit；`--test-build` 输出 testBuild=true、sourceCommit=null。原主题脚本的实际字节决定 CSP 哈希；connect-src、form-action、worker-src 均为 none。原 ELK 裁除和许可 banner 插件继续执行，不新增依赖。
 
-`scripts/public-demo/package.mjs` 复用完整回执校验，只把清单文件与 `demo-info.json` 以 NUL/verbatim 文件名交给 GNU tar，保留嵌套 `.github` 浏览页并展开源硬链接。归档成员必须精确一致且全为普通文件；原单文件 16 MiB、总正文 250 MiB 限制不变，未压缩 tar 另限 260 MiB。仅对自生成归档在独立临时目录解包，重新核对全部字节、回执与链接类型，成功后独占写出新目标；工作流用固定版本的官方 `upload-artifact` 上传该完整 tar，失败不覆盖已有目标。
+`scripts/public-demo/package.mjs` 保留为离线完整归档工具，复用完整回执校验并以 NUL/verbatim 方式生成及自检含嵌套 `.github` 页的 GNU tar（保持 16 MiB 单文件、250 MiB 正文与 260 MiB tar 限额）。因 GitHub Pages 的 `deploy-pages` 拒绝该自定义 tar（返回 `deployment_failed`），`public-demo.yml` 直接使用固定版本的官方 `actions/upload-pages-artifact`（开启 `include-hidden-files: true`，保留 `.nojekyll`、`CNAME` 与 `robots.txt`）上传 `dist/public-demo`；该官方动作打包时无条件排除 `.git` 与 `.github`，因此 15 个嵌套 `.github` 演示页不随 Pages tar 下发。
 
-`policy.mjs` 依据实际文档源码为已知旧路径生成中央文档跳转，独立于演示路由。固定目标保留 query/hash；无 JavaScript 时保留 canonical、可点击链接和固定目标刷新，不声称动态保留后缀。`public-demo.yml` 仅允许 main 手动完整构建与发布，先执行原生产构建、类型、许可和全部测试；原文档快照工作流不变。
+`policy.mjs` 依据实际文档源码为已知旧路径生成中央文档跳转，独立于演示路由。固定目标保留 query/hash；无 JavaScript 时保留 canonical、可点击链接和固定目标刷新，不声称动态保留后缀。`public-demo.yml` 仅允许 main 手动构建、本地校验并发布 Pages 产物，先执行原生产构建、类型、许可和全部测试；原文档快照工作流不变。
 
 回归入口：`scripts/public-demo/public-demo.test.ts` 随现有 `pnpm test` 的 Node 测试集合执行；`src/lib/api/uiApi.test.ts` 验证日志抽取前后的生产行为。真实浏览器验收另行记录，单元测试或静态回执不代表实际部署成功。
 
 中央文档语言由 `docs-site/.vitepress/theme/i18n.ts` 维护：仅实际项目中立根首页按浏览器或已保存偏好选择语言，明确中英文深链优先；Layout 和增强入口传递真实 base。菜单只为同源同项目的精确对等语言页补回遗漏的 query，保留目标 hash、原异步路由钩子与单次 history。14 项语言回归已接入原 `docs:build`，不改浏览器其他存储或文档发布权限。
 
-线上 `verify.mjs` 只接受固定公开域名，并先核对外部提供的本次 CI 原始回执 SHA-256，再检查精确源码身份和全部资产。手动发布的 source_sha 在构建与部署前分别和当前 main 比较；CI 输出该次产物回执摘要，不从线上自报身份推断一致。
+线上 `verify.mjs` 只接受固定公开域名，并先核对外部提供的本次 CI 原始回执 SHA-256，再检查精确源码身份和清单资产（说明：对于经官方 `actions/upload-pages-artifact` 部署的 GitHub Pages 站点，严格 `verify.mjs --url` 在 15 个被排除的 `.github` 路径上按预期返回 HTTP 404；完整清单校验由本地 `pnpm public-demo:verify` / 离线 `package.mjs` 完成，线上抽验核对 `demo-info.json` SHA-256、`robots.txt` 与非 `.github` 资产）。手动发布的 source_sha 在构建与部署前分别和当前 main 比较；CI 输出该次产物回执摘要，不从线上自报身份推断一致。

@@ -35,6 +35,7 @@ import {
   sha256,
 } from './policy.mjs';
 import {
+  ROBOTS_TXT,
   filesUnder,
   finalizeSite,
   routeFile,
@@ -624,6 +625,57 @@ describe('完整静态包的回执校验', () => {
       expect(() =>
         verifyReceiptBytes(bytes, 'b'.repeat(40), undefined)
       ).toThrow('CI artifact receipt SHA-256');
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('生成并校验禁止 Anthropic/Claude 爬虫的 robots.txt，拒绝缺失或被篡改内容', () => {
+    const { directory, receipt } = fixture(true);
+    try {
+      const robots = readFileSync(path.join(directory, 'robots.txt'), 'utf8');
+      expect(robots).toBe(ROBOTS_TXT);
+      expect(robots.trimEnd().split('\n\n')).toEqual([
+        'User-agent: ClaudeBot\nDisallow: /',
+        'User-agent: Claude-SearchBot\nDisallow: /',
+        'User-agent: Claude-User\nDisallow: /',
+        'User-agent: Claude-Web\nDisallow: /',
+        'User-agent: anthropic-ai\nDisallow: /',
+        'User-agent: *\nAllow: /',
+      ]);
+      expect(verifyLocalSite(directory, 'b'.repeat(40)).sourceCommit).toBe(
+        'b'.repeat(40)
+      );
+      expect(() =>
+        validateReceipt(
+          {
+            ...receipt,
+            files: receipt.files.filter((file) => file.path !== 'robots.txt'),
+          },
+          'b'.repeat(40)
+        )
+      ).toThrow('Incomplete or excessive public artifact.');
+      const tampered = Buffer.from('User-agent: *\nAllow: /\n');
+      writeFileSync(path.join(directory, 'robots.txt'), tampered);
+      const updated = {
+        ...receipt,
+        files: receipt.files.map((file) =>
+          file.path === 'robots.txt'
+            ? {
+                path: 'robots.txt',
+                bytes: tampered.length,
+                sha256: sha256(tampered),
+              }
+            : file
+        ),
+      };
+      writeFileSync(
+        path.join(directory, 'demo-info.json'),
+        JSON.stringify(updated, null, 2) + '\n'
+      );
+      expect(() => verifyLocalSite(directory, 'b'.repeat(40))).toThrow(
+        'Unexpected robots.txt content.'
+      );
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
