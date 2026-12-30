@@ -31,6 +31,7 @@ export const STATIC_FILES = [
   'licenses/IBM-Plex-Sans-OFL.txt',
   'licenses/OFL-1.1.txt',
   'licenses/animejs-MIT.txt',
+  'anti-claude.js',
 ];
 export const LICENSE_FILES = [
   'LICENSE',
@@ -171,7 +172,7 @@ export function finalizeSite(
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="' +
     escapeHtml(contentPolicy()) +
-    '"><title>CloudForge source and licenses</title>' +
+    '"><script src="/anti-claude.js" data-anti-claude="1"></script><title>CloudForge source and licenses</title>' +
     '<style>body{font-family:system-ui;max-width:80ch;margin:2rem auto;padding:0 1rem;line-height:1.6;color-scheme:light dark}li{margin:.5rem 0}code{overflow-wrap:anywhere}</style></head><body>' +
     '<h1>CloudForge 源码与许可 / Source and licenses</h1><p>CloudForge is licensed under AGPL-3.0-only with the repository’s Additional Terms. Upstream notices and third-party licenses remain applicable.</p>' +
     '<p>' +

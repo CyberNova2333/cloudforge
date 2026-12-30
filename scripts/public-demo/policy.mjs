@@ -51,7 +51,7 @@ export function demoHtml(source) {
       '<meta charset="UTF-8" />',
       '<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="' +
         escapeHtml(contentPolicy([scripts[0][1]])) +
-        '" />'
+        '" />\n    <script src="/anti-claude.js" data-anti-claude="1"></script>'
     )
     .replace(
       '<title>CloudForge</title>',
@@ -117,6 +117,7 @@ export function redirectHtml(target) {
     '<meta http-equiv="Content-Security-Policy" content="' +
     escapeHtml(contentPolicy([script])) +
     '">' +
+    '<script src="/anti-claude.js" data-anti-claude="1"></script>' +
     '<link rel="canonical" href="' +
     safe +
     '"><title>CloudForge documentation moved</title>' +
